@@ -17,6 +17,7 @@ def fingerprint(config):
             if teacher.get(key)==value:teacher.pop(key,None)
     for room in data['rooms']:
         if not room.get('preferred_years'):room.pop('preferred_years',None)
+    data['settings'].pop('scenario_note',None)
     data['settings'].pop('classroom_run_length',None)
     data['settings']['practical_classroom_codes']=sorted(data['settings']['practical_classroom_codes'])
     return hashlib.sha256(json.dumps(data,sort_keys=True,separators=(',',':')).encode()).hexdigest()

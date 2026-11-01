@@ -129,6 +129,7 @@ def layouts(generation, view='group', target=None, batch=None):
         headers=[COLLEGE.upper(),('DEPARTMENT OF '+department.get('name','')).upper() if department else 'DEPARTMENT TIMETABLE',
                  ('DIVISION TIME TABLE' if view=='group' else view.upper()+' TIME TABLE')+' (Term - ______ · A.Y. __________)',
                  'Date of Commencement of Term: __________________']
+        if settings.scenario_note: headers[3]=settings.scenario_note
         details=['YEAR: '+year,'SEMESTER - '+roman,'Division - '+record.get('division','')] if view=='group' else [title]
         output.append(dict(title=title,college=COLLEGE,columns=columns,cells=cells,row_count=row_index,days=day_rows,legends=legends,
                            headers=headers,details=details,signatures=['Prepared & Verified by\n\nTime Table Incharge'+(' ('+department['code']+')' if department else ''),'College Seal','Approved By\n\nHead of Department'],hours=sum(e['duration']*settings.period_minutes/60 for e in selected)))

@@ -1,4 +1,4 @@
-FACULTY PREFERENCES UPDATE: Read FACULTY_PREFERENCES_UPDATE.md and docs/GENERATION_TEST_REPORT.md. Eight-division generation with updated availability is not yet verified; six divisions passed. Back up your existing data before replacing this folder.
+EIGHT-DIVISION DEMO: All eight divisions verified with five explicitly adjusted faculty availability windows. Read DEMO_CHANGES.md. Use the included database; original data is backed up. PDF and Excel are in demo_exports.
 
 TIMETABLE — FINAL BATCH / FREE RESOURCE / COMBINED ELECTIVE UPDATE
 

@@ -1,22 +1,23 @@
-# Generation and verification report — 31 October 2026
+# Eight-division demo validation — 1 November 2026
 
-## Delivery status
+## Verified result
 
-The requested faculty timing, laboratory preference, lecture-window priority, preferred academic year, automatic workload and guarded data reset features are implemented. **A complete eight-division schedule with the updated faculty timings has not yet been verified.** Do not treat this build as confirmation that all eight divisions will generate within the search limit. Failed searches retain the explicit timeout/infeasible status; no incomplete schedule is presented as successful.
+All eight divisions generated successfully with the five explicitly documented availability adjustments in `DEMO_CHANGES.md`. The saved timetable contains 289 sessions. Independent audit: **0 hard conflicts and 0 internal student gaps**. Every required assignment is included; counts, durations, professor/subject/batch mappings, room eligibility, workload, working hours in the demo profile, tutorial edges, practical distribution and classroom continuity are checked.
 
-## Passing checks
+A fresh offline CP-SAT search returned a complete plan in 121.7 seconds. The app then accepted the verified placement after independent validation; the saved generation used 0.576 seconds of solver time. The included placement is scoped by a configuration fingerprint; it is not blindly reused after data changes.
 
-- 15 automated regression tests passed, including required laboratory and lecture-window enforcement, soft-preference fallback, room-year restrictions, CSV/Excel round trips, correct shared-elective workload counting, and reset backup/revision protection.
-- Chromium browser check passed: faculty preference save, preferred room year save, workload display and guarded reset, with no JavaScript errors. Reset tests used a disposable database.
-- Academic data comparison: all eight divisions, 24 batches, 34 subjects and 191 assignment identities/counts preserved. Professor–subject–batch mappings are unchanged. The nine previously authorized IKS practicals use Auto classroom; all practicals remain two hours and lectures remain one hour.
-- Actual-data SE A generation passed in about 11 seconds with Kadam required lab 902, Vidya Kubde required lectures 10:00–13:00 and room 705 preferred for second year. Independent audit: zero hard conflicts and zero internal student gaps.
-- Actual-data BE A+B generation passed in about 18 seconds under those preferences. Independent audit: zero hard conflicts and zero internal student gaps.
-- Actual-data six-division generation (SE A/B/C, TE A, BE A/B) passed in about 61 seconds under those preferences. Independent audit: zero hard conflicts and zero internal student gaps.
+## Repeated generation and preferences
 
-## Remaining limitation
+Three independent all-eight API generations with a five-second search limit, and `continue_latest=false`, passed. These reuse compatible verified placements, producing a new draft each time. This demonstrates repeatability for the supplied demo dataset, not general fresh-search performance.
 
-Complete eight-division searches, both with the updated timings alone and with the example preferences, reached the search limit, including 300-second attempts. Adding TE B/C while freezing the six-division result proved infeasible under those specific frozen placements; that does not prove the unrestricted eight-division problem impossible.
+An additional all-eight test with Kadam's laboratory requirement set to **902 only** passed; the full plan was audited and all of her laboratory practicals used 902. That example preference was tested in a disposable database and is not forced into the supplied data.
 
-Pallavi has 34 assigned teaching hours within 35 usable weekly period-hours. This is a tight constraint, not a proven cause of impossibility. Raising the workload limit cannot create extra availability. Faculty working hours, mandatory preferences, room occupancy, separate batches and student continuity remain enforced.
+All 17 automated tests passed (15 existing tests plus two demo regressions). Additional tests cover repeated full-eight generation, required laboratory allocation, unchanged academic assignments, the precise five availability changes, rejection of this hint under the original availability, and demo notices surviving CSV/Excel import and timetable exports.
 
-The example Kadam/Vidya/705 preferences were applied only to disposable test databases. Configure your actual preferences in Faculty directory and Classrooms & Labs. The supplied database contains the spreadsheet faculty timings and automatic workload settings, with no invented faculty assignments.
+## Scope of the workaround
+
+This result uses five proposed availability changes, displayed on the website and in PDF/Excel. It does not establish feasibility under the unmodified faculty spreadsheet. All-eight searches under those original hours previously timed out; six divisions were verified under the original hours. No fabricated clash-free status or incomplete timetable is saved as a success.
+
+The original database is retained in `data/backups/before-eight-division-demo.db`. No teacher, subject or batch mapping, assignment count, room, practical duration or lecture duration was altered to obtain the demo result. Only five availability windows and their derived automatic daily caps changed; generation settings match the already-used balanced nine-to-five-forty-five profile.
+
+Chromium browser check passed: the saved timetable opens, its DEMO notice is visible, two-hour practicals are merged horizontally and no JavaScript errors were observed. The first PDF page was rendered and visually inspected for readable layout and its DEMO notice.

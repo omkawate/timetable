@@ -7,6 +7,8 @@ async function loadFacultyDetails(){
 }
 const renderBeforePreferences=render;
 render=function(){renderBeforePreferences();loadFacultyDetails();
+ if(state.config?.settings?.scenario_note){const note=document.createElement('div');note.className='info-banner';note.setAttribute('role','note');note.dataset.scenarioNote='true';note.textContent=state.config.settings.scenario_note+' See DEMO_CHANGES.md for exact timing changes and the original-data backup.';document.getElementById('main')?.prepend(note);}
+
  const g=state.generation;if(state.page==='timetables'&&g?.result?.preferences){
  const p=g.result.preferences;const div=document.createElement('div');div.className='info-banner';div.textContent=`Room/time preferences: ${p.unmet_preferences.length} session(s) used an alternative preferred option. Required choices remain enforced.`;
  if(p.unmet_preferences.length){const details=document.createElement('details');details.innerHTML='<summary>View sessions using alternatives</summary><ul>'+p.unmet_preferences.map(e=>{const o=g.config.offerings.find(o=>o.id===e.offering_id),t=g.config.teachers.find(t=>t.id===o?.teacher_id),s=g.config.subjects.find(s=>s.id===o?.subject_id),r=g.config.rooms.find(r=>r.id===e.room_id);return `<li>${esc(t?.name||'')} · ${esc(s?.name||e.offering_id)} · ${esc(e.day)} ${esc(e.time)} · ${esc(r?.name||'No room')}</li>`;}).join('')+'</ul>';div.append(details);}

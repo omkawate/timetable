@@ -173,6 +173,7 @@ def reset_academic_data(expected_revision,delete_history=False):
         path=directory/('before-reset-'+datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')+'-'+uuid4().hex[:8]+'.json')
         path.write_text(json.dumps(backup),encoding='utf-8')
         empty=Configuration(settings=backup['configuration']['settings']).model_dump()
+        empty['settings']['scenario_note']=''  # A new semester no longer uses the old demonstration data.
         db.execute('UPDATE configuration SET body=?,revision=revision+1 WHERE id=1',(json.dumps(empty),))
         if delete_history:
             db.execute('DELETE FROM generation_workflow');db.execute('DELETE FROM generations')
