@@ -1,4 +1,4 @@
-EIGHT-DIVISION DEMO: All eight divisions verified with five explicitly adjusted faculty availability windows. Read DEMO_CHANGES.md. Use the included database; original data is backed up. PDF and Excel are in demo_exports.
+ORIGINAL TIMINGS RESTORED. Search-development build: read ORIGINAL_TIMINGS_SEARCH.md. No eight-division success is claimed under the original hours. Earlier demo files use different timings and are not results for the restored data.
 
 TIMETABLE — FINAL BATCH / FREE RESOURCE / COMBINED ELECTIVE UPDATE
 

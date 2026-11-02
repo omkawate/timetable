@@ -1,6 +1,6 @@
 # Faculty availability, room preferences and workload
 
-**This delivery includes a verified eight-division DEMO with five additional availability adjustments. Read DEMO_CHANGES.md first. The original spreadsheet-based database is backed up.**
+**The active database now uses the original spreadsheet timings. Read ORIGINAL_TIMINGS_SEARCH.md: the complete original-hours eight-division problem remains unverified.**
 
 Based on the supplied college-format ZIP and the supplied Faculties_2026-27 spreadsheet. The college-format website/PDF/Excel presentation is retained.
 

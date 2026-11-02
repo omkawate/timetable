@@ -15,7 +15,7 @@ from .classrooms import (instructional_room_pool,interchangeable_labs,
                          allocate_instruction_intervals,allocate_lab_intervals)
 
 
-def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False):
+def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False, seed_entries=None):
     s=config.settings;periods=s.periods();width=len(periods);days=len(s.days)
     if s.blocked:return None
     classrooms=instructional_room_pool(config,[])
@@ -29,7 +29,7 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False):
     offering_map={o.id:o for o in config.offerings};teacher_map={t.id:t for t in config.teachers}
     eligibility={(o.id,k):{r.id for r in eligible_rooms(config,o,k)} for o in config.offerings for k,n,_ in session_specs(config,o) if n}
     def hint_distance(es):
-        score=0
+        score=1000*len({g.id for g in config.groups}-{e['group_id'] for e in es})
         for e in es:
             if e['offering_id'] not in offering_map:score+=100;continue
             t=teacher_map.get(e['teacher_id'])
@@ -37,12 +37,23 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False):
             if e['slot']+e['duration']>width:score+=100;continue
             if t and (periods[e['slot']][0]<t.arrival or periods[e['slot']+e['duration']-1][1]>t.departure):score+=1
         return score
-    seed=min(hints.values(),key=hint_distance,default=[])
+    seed=seed_entries or min(hints.values(),key=hint_distance,default=[])
     model=cp_model.CpModel();tasks=[];seen=set();by_teacher=defaultdict(list);by_student=defaultdict(list)
     exact_labs=defaultdict(list);preference_terms=[];repair_terms=[]
     by_room=defaultdict(list);by_elective=defaultdict(list);teachers={t.id:t for t in config.teachers}
     subjects={x.id:x for x in config.subjects};groups={x.id:x for x in config.groups}
-    for o in config.offerings:
+    # Most constrained faculty first: high assigned load relative to availability.
+    loads=defaultdict(int);counted=set()
+    for item in config.offerings:
+        for kind,count,duration in session_specs(config,item):
+            key=booking_key(config,item,kind)
+            if count and key not in counted:
+                loads[item.teacher_id]+=count*duration;counted.add(key)
+    def pressure(item):
+        teacher=teacher_map.get(item.teacher_id)
+        available=sum(a>=teacher.arrival and b<=teacher.departure for a,b in periods)*days if teacher else days*width
+        return loads[item.teacher_id]/max(1,available)
+    for o in sorted(config.offerings,key=pressure,reverse=True):
         for kind,count,duration in session_specs(config,o):
             key=booking_key(config,o,kind)
             if not count or key in seen:continue
@@ -172,8 +183,12 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False):
     # descending order, removing equivalent day permutations without removing plans.
     first_units=student_units(config,config.groups[0])
     day_totals=[sum(daily_load[u,d] for u in first_units if (u,d) in daily_load) for d in range(days)]
-    for a,b in zip(day_totals,day_totals[1:]):model.Add(a>=b)
+    # Repair placements carry weekday identities. Do not force a global weekday
+    # permutation while trying to retain those placements (or a fixed subset).
+    if not seed_entries:
+        for a,b in zip(day_totals,day_totals[1:]):model.Add(a>=b)
     if preference_terms or repair_terms:model.Minimize(sum(preference_terms)*1000+sum(repair_terms))
+    model.AddDecisionStrategy([task['start'] for task in tasks],cp_model.CHOOSE_FIRST,cp_model.SELECT_MIN_VALUE)
     solver=cp_model.CpSolver();solver.parameters.max_time_in_seconds=max(.001,time_limit)
     solver.parameters.num_search_workers=8;solver.parameters.random_seed=random_seed
     solver.parameters.stop_after_first_solution=not bool(preference_terms)

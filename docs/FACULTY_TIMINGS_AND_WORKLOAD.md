@@ -1,6 +1,6 @@
 # Faculty timings and workload
 
-This table describes the original spreadsheet-based profile. The current demonstration adjusts five availability windows; see ../DEMO_CHANGES.md.
+This table describes the restored original spreadsheet-based profile. The earlier five demonstration extensions are not active.
 
 21 spreadsheet entries matched existing faculty. Kalyani Dinde appears in the spreadsheet but has no existing faculty record, so no record or assignment was invented. Five unlisted existing faculty retain 09:00–17:45. Names and IDs are unchanged.
 

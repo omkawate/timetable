@@ -1,1 +1,6 @@
 /tests export-ignore
+
+/demo_exports export-ignore
+/DEMO_CHANGES.md export-ignore
+/docs/demo-availability-changes.json export-ignore
+/docs/demo-generation-verification.json export-ignore

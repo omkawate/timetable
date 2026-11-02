@@ -197,13 +197,11 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
     # room/time alternatives. Aligned starts are only a search heuristic: if
     # they fail, retry the full legal start domain within the same time budget.
     if not locked and pool_instruction_rooms and settings.classroom_run_length>=2:
-        from .interval_search import solve_intervals
+        from .search_portfolio import search
         from .analytics import analyze
         remaining=max(.001,time_limit-(time.monotonic()-started))
-        compact=solve_intervals(selected,remaining*.6,random_seed if random_seed is not None else 42,aligned_labs=True)
-        if compact is not None and compact['status']!='feasible':
-            remaining=max(.001,time_limit-(time.monotonic()-started))
-            compact=solve_intervals(selected,remaining*.9,random_seed if random_seed is not None else 42,aligned_labs=False)
+        compact=search(selected,remaining*.65,random_seed if random_seed is not None else 42,
+                       seed_entries=search_entries or initial_entries)
         if compact is not None and compact['status']=='feasible':
             output=success(compact['entries'],False,compact['peak'],False)
             audit=analyze({'config':selected.model_dump(),'result':output})

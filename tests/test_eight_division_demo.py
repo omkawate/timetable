@@ -13,7 +13,7 @@ from app.exchange import configuration_csv_v2,parse_extended_csv,configuration_e
 ROOT=Path(__file__).resolve().parents[1]
 
 def test_all_eight_repeat_generation_and_required_lab(monkeypatch,tmp_path):
-    db=tmp_path/'demo.db';shutil.copyfile(ROOT/'data/unisched.db',db);monkeypatch.setenv('UNISCHED_DB',str(db))
+    db=tmp_path/'demo.db';shutil.copyfile(ROOT/'tests/demo_unisched.db',db);monkeypatch.setenv('UNISCHED_DB',str(db))
     with TestClient(app) as client:
         for repeat in range(3):
             start=time.monotonic()
@@ -38,7 +38,7 @@ def test_all_eight_repeat_generation_and_required_lab(monkeypatch,tmp_path):
 def test_demo_changes_are_explicit_and_exported():
     def read(path):
         with sqlite3.connect(path) as db:return Configuration(**json.loads(db.execute('select body from configuration').fetchone()[0]))
-    c=read(ROOT/'data/unisched.db');old=read(ROOT/'data/backups/before-eight-division-demo.db')
+    c=read(ROOT/'tests/demo_unisched.db');old=read(ROOT/'data/backups/before-eight-division-demo.db')
     changed=[t.id for t,b in zip(c.teachers,old.teachers) if (t.arrival,t.departure)!=(b.arrival,b.departure)]
     assert changed==['t9','t10','t19','t22','t23']
     for name in ('offerings','subjects','groups','batches','rooms'):assert getattr(c,name)==getattr(old,name)
