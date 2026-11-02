@@ -1,6 +1,6 @@
 # Faculty availability, room preferences and workload
 
-**The active database now uses the original spreadsheet timings. Read ORIGINAL_TIMINGS_SEARCH.md: the complete original-hours eight-division problem remains unverified.**
+**Recorded faculty timings are unchanged. All eight divisions are now verified using the approved lab-only 45-minute allowance. Read LAB_TIMING_ALLOWANCE.md.**
 
 Based on the supplied college-format ZIP and the supplied Faculties_2026-27 spreadsheet. The college-format website/PDF/Excel presentation is retained.
 

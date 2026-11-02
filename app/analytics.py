@@ -1,4 +1,5 @@
 """Measured timetable analytics and an independent constraint audit."""
+from .resources import teacher_available, faculty_available_slots
 from collections import defaultdict, Counter
 import math
 from .domain import Configuration, minutes
@@ -38,7 +39,7 @@ def analyze(record):
             violations.append(f'{s.code}: ineligible room or insufficient seats.')
         if not settings.fits(e['day'],e['slot'],e['duration']):
             violations.append(f'{s.code}: session crosses a break, blocked period, or end of day.')
-        if t and (minutes(periods[e['slot']][0]) < minutes(t.arrival) or minutes(periods[e['slot']+e['duration']-1][1]) > minutes(t.departure)):
+        if not teacher_available(config,t,e['kind'],periods[e['slot']][0],periods[e['slot']+e['duration']-1][1]):
             violations.append(f'{t.name}: session is outside working hours.')
         if not lecture_allowed(t,e['kind'],periods[e['slot']][0],periods[e['slot']+e['duration']-1][1]):
             violations.append(f'{t.name}: lecture outside required preference window.')

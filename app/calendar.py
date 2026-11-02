@@ -32,6 +32,7 @@ class Block(BaseModel):
 class Settings(BaseModel):
     model_config = ConfigDict(extra='forbid')
     scenario_note: str = Field(default='', max_length=160)
+    lab_availability_allowance_minutes: int = Field(default=0, ge=0, le=45, strict=True)
     start: str = '09:00'
     end: str = '17:45'
     period_minutes: int = Field(default=60, ge=30, le=90, strict=True)

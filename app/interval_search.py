@@ -4,6 +4,7 @@ Each actual session has one interval instead of a Boolean for every possible
 room/time. Student-day head/tail intervals enforce no internal gaps and the selected
 opening-time or flexible-arrival policy. The normal search handles heterogeneous/locked room configurations.
 """
+from .resources import teacher_available, faculty_available_slots
 from collections import defaultdict
 import math
 from ortools.sat.python import cp_model
@@ -35,7 +36,7 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False, seed_en
             t=teacher_map.get(e['teacher_id'])
             if e['room_id'] and e['room_id'] not in eligibility.get((e['offering_id'],e['kind']),set()):score+=10
             if e['slot']+e['duration']>width:score+=100;continue
-            if t and (periods[e['slot']][0]<t.arrival or periods[e['slot']+e['duration']-1][1]>t.departure):score+=1
+            if not teacher_available(config,t,e['kind'],periods[e['slot']][0],periods[e['slot']+e['duration']-1][1]):score+=1
         return score
     seed=seed_entries or min(hints.values(),key=hint_distance,default=[])
     model=cp_model.CpModel();tasks=[];seen=set();by_teacher=defaultdict(list);by_student=defaultdict(list)
@@ -67,8 +68,7 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False, seed_en
             else:return None
             teacher=teachers.get(o.teacher_id)
             domain=[d*width+p for d in range(days) for p in range(width) if s.fits(d,p,duration) and (not aligned_labs or kind!='lab' or p%duration==0)
-                and (not teacher or (minutes(periods[p][0])>=minutes(teacher.arrival)
-                and minutes(periods[p+duration-1][1])<=minutes(teacher.departure) and lecture_allowed(teacher,kind,periods[p][0],periods[p+duration-1][1])))]
+                and (not teacher or (teacher_available(config,teacher,kind,periods[p][0],periods[p+duration-1][1]) and lecture_allowed(teacher,kind,periods[p][0],periods[p+duration-1][1])))]
             if not domain:return {'status':'infeasible','entries':[]}
             matches=sorted([e for e in seed if e['offering_id']==o.id and e['kind']==kind],key=lambda e:(e['day'],e['slot']))
             previous=None;series=[]

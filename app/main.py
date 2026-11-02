@@ -274,6 +274,8 @@ def generate_timetable(payload: GenerateRequest):
             from .preferences import assign_rooms,report
             result['entries']=assign_rooms(config,result['entries'],[e for e in base['result']['entries'] if e['group_id'] not in target_ids] if base else [])
             result['preferences']=report(config,result['entries'])
+            from .resources import lab_allowance_sessions
+            result['lab_availability_exceptions']=lab_allowance_sessions(config,result['entries'])
             from .classrooms import classroom_metrics
             result['summary']['classroom_optimization'].update(classroom_metrics(config,result['entries']))
             if any(t.preferred_lab_ids for t in config.teachers) or any(r.preferred_years for r in config.rooms):result['summary']['classroom_optimization']['optimal']=False

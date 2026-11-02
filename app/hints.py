@@ -18,6 +18,7 @@ def fingerprint(config):
     for room in data['rooms']:
         if not room.get('preferred_years'):room.pop('preferred_years',None)
     data['settings'].pop('scenario_note',None)
+    if not data['settings'].get('lab_availability_allowance_minutes'):data['settings'].pop('lab_availability_allowance_minutes',None)
     data['settings'].pop('classroom_run_length',None)
     data['settings']['practical_classroom_codes']=sorted(data['settings']['practical_classroom_codes'])
     return hashlib.sha256(json.dumps(data,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -34,6 +35,7 @@ def reference_entries(config):
 
 def preference_fingerprint(config):
     data=config.model_dump()
+    if not data['settings'].get('lab_availability_allowance_minutes'):data['settings'].pop('lab_availability_allowance_minutes',None)
     for t in data['teachers']:
         for key in ('preferred_lab_ids','lab_preference_mode','lecture_start','lecture_end','lecture_preference_mode','lecture_priority'):t.pop(key,None)
     for r in data['rooms']:r.pop('preferred_years',None)

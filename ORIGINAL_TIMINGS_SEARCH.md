@@ -1,3 +1,5 @@
+> Historical report, superseded by LAB_TIMING_ALLOWANCE.md. The newly approved lab-only allowance now produces a verified eight-division plan.
+
 # Search repair with original faculty timings
 
 The working database restores the uploaded faculty availability profile from before the demonstration. None of the five demonstration availability extensions are active. Subjects, assignments, batch identities, rooms, lecture counts and two-hour practical durations are unchanged.

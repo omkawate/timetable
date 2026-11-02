@@ -88,6 +88,7 @@ def layouts(generation, view='group', target=None, batch=None):
                 code=subject_codes[e['subject_id']]
                 label=code+('-TUT' if e['kind']=='tutorial' else '')
                 if batch_name:label+=' ('+batch_name+')'
+                if e['kind']=='lab' and teacher and (settings.periods()[e['slot']][0]<teacher['arrival'] or settings.periods()[e['slot']+e['duration']-1][1]>teacher['departure']):label+=' *'
                 room_name=room['name'] if room else ''
                 faculty=teacher_codes[e['teacher_id']] if teacher else ''
                 text=' / '.join(v for v in [label,faculty,room_name] if v) if e['kind']!='lecture' else '\n'.join(v for v in [label,faculty,room_name] if v)
@@ -130,6 +131,7 @@ def layouts(generation, view='group', target=None, batch=None):
                  ('DIVISION TIME TABLE' if view=='group' else view.upper()+' TIME TABLE')+' (Term - ______ · A.Y. __________)',
                  'Date of Commencement of Term: __________________']
         if settings.scenario_note: headers[3]=settings.scenario_note
+        if settings.lab_availability_allowance_minutes: headers[3]=f'Lab-only availability allowance: {settings.lab_availability_allowance_minutes} min before/after faculty hours. * marks exceptions; lectures stay strict.'
         details=['YEAR: '+year,'SEMESTER - '+roman,'Division - '+record.get('division','')] if view=='group' else [title]
         output.append(dict(title=title,college=COLLEGE,columns=columns,cells=cells,row_count=row_index,days=day_rows,legends=legends,
                            headers=headers,details=details,signatures=['Prepared & Verified by\n\nTime Table Incharge'+(' ('+department['code']+')' if department else ''),'College Seal','Approved By\n\nHead of Department'],hours=sum(e['duration']*settings.period_minutes/60 for e in selected)))

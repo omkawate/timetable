@@ -112,5 +112,37 @@ def effective_limits(config):
     for t in config.teachers:
         if t.auto_workload:
             t.max_hours=min(60,max(1,math.ceil(loads[t.id]['total'])))
-            t.max_daily_slots=max(1,sum(a>=t.arrival and b<=t.departure for a,b in config.settings.periods()))
+            t.max_daily_slots=max([1]+[len(faculty_available_slots(config,t,d)) for d in range(len(config.settings.days))])
     return config
+
+
+def teacher_available(config,teacher,kind,start,end):
+    """Explicit lab-only allowance; never modifies recorded working hours."""
+    from .calendar import minutes
+    if teacher is None:return True
+    allowance=config.settings.lab_availability_allowance_minutes if kind=='lab' else 0
+    return minutes(start)>=minutes(teacher.arrival)-allowance and minutes(end)<=minutes(teacher.departure)+allowance
+
+
+def faculty_available_slots(config,teacher,day):
+    s=config.settings;periods=s.periods()
+    slots={p for p in s.available(day) if teacher_available(config,teacher,'lecture',*periods[p])}
+    for o in config.offerings:
+        if o.teacher_id!=teacher.id or not o.labs:continue
+        for kind,count,duration in session_specs(config,o):
+            if kind!='lab' or not count:continue
+            for p in s.available(day):
+                if s.fits(day,p,duration) and teacher_available(config,teacher,'lab',periods[p][0],periods[p+duration-1][1]):slots.update(range(p,p+duration))
+    return slots
+
+
+def lab_allowance_sessions(config,entries):
+    teachers={t.id:t for t in config.teachers};periods=config.settings.periods();result=[]
+    from .calendar import minutes
+    for e in entries:
+        t=teachers.get(e['teacher_id'])
+        if not t or e['kind']!='lab':continue
+        start,end=periods[e['slot']][0],periods[e['slot']+e['duration']-1][1]
+        before=max(0,minutes(t.arrival)-minutes(start));after=max(0,minutes(end)-minutes(t.departure))
+        if before or after:result.append({**e,'teacher_name':t.name,'start':start,'end':end,'arrival':t.arrival,'departure':t.departure,'minutes_before':before,'minutes_after':after})
+    return result

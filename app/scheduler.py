@@ -1,4 +1,5 @@
 """Constraint scheduling, real capacity checks, and explainable scoped generation."""
+from .resources import teacher_available, faculty_available_slots
 import math
 import secrets
 import time
@@ -66,8 +67,7 @@ def preflight(config: Configuration):
             if item.teacher_id is None:
                 continue
             teacher = teachers[item.teacher_id]
-            possible = any(settings.fits(day,slot,duration) and minutes(periods[slot][0]) >= minutes(teacher.arrival)
-                           and minutes(periods[slot+duration-1][1]) <= minutes(teacher.departure) and lecture_allowed(teacher,kind,*[periods[slot][0],periods[slot+duration-1][1]])
+            possible = any(settings.fits(day,slot,duration) and teacher_available(config,teacher,kind,periods[slot][0],periods[slot+duration-1][1]) and lecture_allowed(teacher,kind,*[periods[slot][0],periods[slot+duration-1][1]])
                            for day in range(len(settings.days)) for slot in range(len(periods)))
             if not possible:
                 problems.append(issue('LAB_AVAILABILITY' if kind != 'lecture' else 'TEACHER_AVAILABILITY',
@@ -75,8 +75,7 @@ def preflight(config: Configuration):
                     'Extend teacher availability, change the session duration in College timings, or reassign the session. Breaks cannot be crossed.'))
     for teacher in config.teachers:
         slots = teacher_slots[teacher.id]
-        available = sum(min(teacher.max_daily_slots, sum(minutes(periods[p][0]) >= minutes(teacher.arrival)
-            and minutes(periods[p][1]) <= minutes(teacher.departure) for p in settings.available(day))) for day in range(len(settings.days)))
+        available = sum(min(teacher.max_daily_slots, len(faculty_available_slots(config,teacher,day))) for day in range(len(settings.days)))
         if slots*hour > teacher.max_hours:
             problems.append(issue('TEACHER_LOAD',f'{teacher.name} has {slots*hour:g} assigned hours, above the {teacher.max_hours}-hour weekly limit.',
                 f'Reassign at least {slots*hour-teacher.max_hours:g} hours to another teacher, reduce requirements, or raise the limit if policy permits.'))
@@ -248,7 +247,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
                 for slot in range(len(periods)):
                     if not settings.fits(day,slot,duration):
                         continue
-                    if teacher and (minutes(periods[slot][0]) < minutes(teacher.arrival) or minutes(periods[slot+duration-1][1]) > minutes(teacher.departure)):
+                    if not teacher_available(selected,teacher,kind,periods[slot][0],periods[slot+duration-1][1]):
                         continue
                     if not lecture_allowed(teacher,kind,periods[slot][0],periods[slot+duration-1][1]):continue
                     for room in rooms:

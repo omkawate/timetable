@@ -11,7 +11,8 @@ def test_original_academic_data_and_availability_restored():
     def read(path):
         with sqlite3.connect(path) as db:return json.loads(db.execute('select body from configuration').fetchone()[0])
     current=read(ROOT/'data/unisched.db');original=read(ROOT/'data/backups/before-eight-division-demo.db')
-    assert current==original
+    assert current['settings'].pop('lab_availability_allowance_minutes')==45
+    assert Configuration(**current)==Configuration(**original)
     c=Configuration(**current)
     c.settings.start_at_opening=False;c.settings.balanced_days=True;c.settings.prefer_parallel_batches=True
     c.settings.classroom_run_length=2;c.settings.combined_elective_students={'IS':60,'STQA':60}

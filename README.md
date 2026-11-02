@@ -1,4 +1,4 @@
-> Original faculty timings restored. This search-development build is not yet a verified eight-division solution. Read ORIGINAL_TIMINGS_SEARCH.md before presenting it as complete.
+> All eight divisions verified with the approved lab-only 45-minute allowance. Lectures remain within recorded hours. Read LAB_TIMING_ALLOWANCE.md; the included database contains the saved plan.
 
 > Current release: read [START_HERE.txt](START_HERE.txt) and [FINAL_CHANGES.md](FINAL_CHANGES.md). The included current official database is unchanged and the complete department timetable has passed validation. The material below is historical; do not import the older sample CSV or apply its old capacity warnings to this database.
 

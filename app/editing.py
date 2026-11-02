@@ -36,6 +36,8 @@ def edit_result(record, changes):
     audit=analyze({**record,'result':result})
     if audit['hard_conflicts']:
         return None,audit['violations']
+    from .resources import lab_allowance_sessions
+    result['lab_availability_exceptions']=lab_allowance_sessions(config,entries)
     result['source']='manual'
     result['parent_generation_id']=record['id']
     result['elapsed_seconds']=0
