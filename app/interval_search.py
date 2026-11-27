@@ -4,7 +4,7 @@ Each actual session has one interval instead of a Boolean for every possible
 room/time. Student-day head/tail intervals enforce no internal gaps and the selected
 opening-time or flexible-arrival policy. The normal search handles heterogeneous/locked room configurations.
 """
-from .resources import teacher_available, faculty_available_slots
+from .resources import year_available, teacher_available, faculty_available_slots
 from collections import defaultdict
 import math
 from ortools.sat.python import cp_model
@@ -68,6 +68,7 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False, seed_en
             else:return None
             teacher=teachers.get(o.teacher_id)
             domain=[d*width+p for d in range(days) for p in range(width) if s.fits(d,p,duration) and (not aligned_labs or kind!='lab' or p%duration==0)
+                and all(year_available(s,groups[m.group_id],periods[p][0],periods[p+duration-1][1]) for m in members)
                 and (not teacher or (teacher_available(config,teacher,kind,periods[p][0],periods[p+duration-1][1]) and lecture_allowed(teacher,kind,periods[p][0],periods[p+duration-1][1])))]
             if not domain:return {'status':'infeasible','entries':[]}
             matches=sorted([e for e in seed if e['offering_id']==o.id and e['kind']==kind],key=lambda e:(e['day'],e['slot']))
@@ -131,7 +132,9 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False, seed_en
         for d in range(days):
             load=model.NewIntVar(1 if total>=days else 0,width,f'{unit}_{d}_load')
             model.Add(load==sum(t['duration']*t['on'][d] for t in items));daily_load[unit,d]=load
-            offset=model.NewIntVar(0,0 if s.start_at_opening else width,'student_arrival');day_offsets[unit,d]=offset
+            group=next(g for g in config.groups if unit in student_units(config,g))
+            opening=next((p for p in range(width) if year_available(s,group,*periods[p])),width)
+            offset=model.NewIntVar(opening,opening if s.start_at_opening else width,'student_arrival');day_offsets[unit,d]=offset
             model.Add(offset+load<=width)
             intervals.append(model.NewIntervalVar(d*width,offset,d*width+offset,'student_day_head'))
             tail_start=model.NewIntVar(d*width,(d+1)*width,'tail_start');model.Add(tail_start==d*width+offset+load)

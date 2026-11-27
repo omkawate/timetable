@@ -1,10 +1,12 @@
-> All eight divisions verified with the approved lab-only 45-minute allowance. Lectures remain within recorded hours. Read LAB_TIMING_ALLOWANCE.md; the included database contains the saved plan.
-
-> Current release: read [START_HERE.txt](START_HERE.txt) and [FINAL_CHANGES.md](FINAL_CHANGES.md). The included current official database is unchanged and the complete department timetable has passed validation. The material below is historical; do not import the older sample CSV or apply its old capacity warnings to this database.
-
 # UniSched
 
 University timetable planning for **Datta Meghe College of Engineering, Airoli, Navi Mumbai**. Website, FastAPI, SQLite, and OR-Tools CP-SAT. No frontend build is required.
+
+## Scheduling hours
+
+New timetables enforce recorded faculty hours for the whole session. Second and third year use 09:00–16:45, and final year uses 10:00–17:45. The scheduler prefers 11:00–13:00 for final-year labs. Academic setup supports assignment filters by year, faculty, session type and batch. Review assignments before generating to choose fixed or automatic rooms. Remedial lectures can be entered from Tutorials / remedial.
+
+The bundled data requires 103 two-hour practicals in six labs by 16:45. Those labs have capacity for 90 such sessions per week. Generation explains this constraint before searching. Previous full-department exports and saved plans use the historical timing rules.
 
 ## Run on Windows
 

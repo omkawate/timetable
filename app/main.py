@@ -207,6 +207,8 @@ def generate_timetable(payload: GenerateRequest):
         config = Configuration(**current['configuration'])
         settings = config.settings.model_dump()
         settings['classroom_run_length'] = payload.classroom_run_length or 2
+        settings['year_hours'] = True
+        settings['lab_availability_allowance_minutes'] = 0
         settings['practical_classroom_codes'] = []
         settings['prefer_parallel_batches'] = True
         settings['balanced_days'] = payload.balanced_days
@@ -252,7 +254,7 @@ def generate_timetable(payload: GenerateRequest):
                         break
         seed=base
         target_ids={g.id for g in groups}
-        if payload.continue_latest and (not seed or not target_ids<={e['group_id'] for e in seed['result']['entries']}):
+        if (not seed or not target_ids<={e['group_id'] for e in seed['result']['entries']}):
             # A prior room-allocation setting can seed the selected minimum; validate it again.
             wanted={k:v for k,v in config.settings.model_dump().items() if k not in ('classroom_run_length','prefer_parallel_batches','combined_elective_students')}
             for candidate in storage.generations():

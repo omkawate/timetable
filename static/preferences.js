@@ -7,19 +7,6 @@ async function loadFacultyDetails(){
 }
 const renderBeforePreferences=render;
 render=function(){renderBeforePreferences();loadFacultyDetails();
- if(state.config?.settings?.scenario_note){const note=document.createElement('div');note.className='info-banner';note.setAttribute('role','note');note.dataset.scenarioNote='true';note.textContent=state.config.settings.scenario_note+' See DEMO_CHANGES.md for exact timing changes and the original-data backup.';document.getElementById('main')?.prepend(note);}
-
- const g=state.generation;
- if(state.page==='timetables'&&g?.result?.lab_availability_exceptions?.length){
- const div=document.createElement('div');div.className='info-banner';div.dataset.labExceptions='true';
- div.innerHTML='<strong>Lab-only timing allowance used</strong><ul>'+g.result.lab_availability_exceptions.map(e=>`<li>${esc(e.teacher_name)} · ${esc(g.config.settings.days[e.day])} ${esc(e.start)}–${esc(e.end)} · ${e.minutes_before} minutes before arrival / ${e.minutes_after} minutes after departure</li>`).join('')+'</ul><p>Lectures remain strictly within recorded faculty hours. Starred practicals in the timetable use this allowance.</p>';
- document.getElementById('horizontal-timetable')?.before(div);
- }
- if(state.page==='timetables'&&g?.result?.preferences){
- const p=g.result.preferences;const div=document.createElement('div');div.className='info-banner';div.textContent=`Room/time preferences: ${p.unmet_preferences.length} session(s) used an alternative preferred option. Required choices remain enforced.`;
- if(p.unmet_preferences.length){const details=document.createElement('details');details.innerHTML='<summary>View sessions using alternatives</summary><ul>'+p.unmet_preferences.map(e=>{const o=g.config.offerings.find(o=>o.id===e.offering_id),t=g.config.teachers.find(t=>t.id===o?.teacher_id),s=g.config.subjects.find(s=>s.id===o?.subject_id),r=g.config.rooms.find(r=>r.id===e.room_id);return `<li>${esc(t?.name||'')} · ${esc(s?.name||e.offering_id)} · ${esc(e.day)} ${esc(e.time)} · ${esc(r?.name||'No room')}</li>`;}).join('')+'</ul>';div.append(details);}
- document.getElementById('horizontal-timetable')?.before(div);
- }
 };
 const actionBeforePreferences=action;
 action=async function(name,node){if(name!=='reset-data')return actionBeforePreferences(name,node);

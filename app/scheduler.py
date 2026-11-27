@@ -1,5 +1,5 @@
 """Constraint scheduling, real capacity checks, and explainable scoped generation."""
-from .resources import teacher_available, faculty_available_slots
+from .resources import year_available, teacher_available, faculty_available_slots
 import math
 import secrets
 import time
@@ -26,6 +26,9 @@ def preflight(config: Configuration):
     weekly_slots = sum(len(settings.available(day)) for day in range(len(settings.days)))
     hour = settings.period_minutes/60
     problems = []
+    if settings.year_hours:
+        from .lab_capacity import conflicts
+        problems.extend(issue("LAB_WINDOW_CAPACITY", reason, "Review eligible room capacity for these practicals.") for reason in conflicts(config))
     from .parallel import elective_problems
     problems.extend(issue('COMBINED_ELECTIVES',p,'Review the combined elective enrollment and matching A/B teaching assignments.') for p in elective_problems(config))
     teacher_slots, unit_slots, room_slots, elective_slots = (defaultdict(int) for _ in range(4))
@@ -67,7 +70,7 @@ def preflight(config: Configuration):
             if item.teacher_id is None:
                 continue
             teacher = teachers[item.teacher_id]
-            possible = any(settings.fits(day,slot,duration) and teacher_available(config,teacher,kind,periods[slot][0],periods[slot+duration-1][1]) and lecture_allowed(teacher,kind,*[periods[slot][0],periods[slot+duration-1][1]])
+            possible = any(settings.fits(day,slot,duration) and year_available(settings,group,periods[slot][0],periods[slot+duration-1][1]) and teacher_available(config,teacher,kind,periods[slot][0],periods[slot+duration-1][1]) and lecture_allowed(teacher,kind,*[periods[slot][0],periods[slot+duration-1][1]])
                            for day in range(len(settings.days)) for slot in range(len(periods)))
             if not possible:
                 problems.append(issue('LAB_AVAILABILITY' if kind != 'lecture' else 'TEACHER_AVAILABILITY',
@@ -245,7 +248,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
                 rooms=[SimpleNamespace(id=None)]
             for day in range(len(days)):
                 for slot in range(len(periods)):
-                    if not settings.fits(day,slot,duration):
+                    if not settings.fits(day,slot,duration) or not year_available(settings,group,periods[slot][0],periods[slot+duration-1][1]):
                         continue
                     if not teacher_available(selected,teacher,kind,periods[slot][0],periods[slot+duration-1][1]):
                         continue
@@ -327,6 +330,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
             for day in range(len(days)):
                 busy = []
                 for slot in settings.available(day):
+                    if not year_available(settings,group,*periods[slot]):continue
                     value = model.NewBoolVar(f'busy_{unit}_{day}_{slot}')
                     model.Add(value == sum(coverage['student',unit,day,slot]))
                     busy.append(value)

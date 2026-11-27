@@ -80,6 +80,11 @@ def preference_cost(config,offering,kind,room_id,start,end):
     room=next((r for r in config.rooms if r.id==room_id),None)
     group=next(g for g in config.groups if g.id==offering.group_id)
     cost=0
+    if config.settings.year_hours and kind=='lab' and start!='00:00':
+        if group.semester in (7,8) and (start,end)!=('11:00','13:00'):
+            cost+=5
+        if teacher and teacher.arrival=='09:45' and teacher.departure=='17:45' and start!='15:45':
+            cost+=1
     if teacher:
         if kind=='lecture' and teacher.lecture_start and not (start>=teacher.lecture_start and end<=teacher.lecture_end):cost+=10*teacher.lecture_priority
         if kind in ('lab','project') and room and room.kind=='lab' and teacher.preferred_lab_ids and room_id not in teacher.preferred_lab_ids:cost+=10
@@ -116,11 +121,21 @@ def effective_limits(config):
     return config
 
 
+def year_available(settings, group, start, end):
+    if not settings.year_hours:
+        return True
+    if group.semester in (7, 8):
+        return start >= '10:00' and end <= '17:45'
+    if group.semester in (3, 4, 5, 6):
+        return start >= '09:00' and end <= '16:45'
+    return True
+
+
 def teacher_available(config,teacher,kind,start,end):
     """Explicit lab-only allowance; never modifies recorded working hours."""
     from .calendar import minutes
     if teacher is None:return True
-    allowance=config.settings.lab_availability_allowance_minutes if kind=='lab' else 0
+    allowance=config.settings.lab_availability_allowance_minutes if kind=='lab' and not config.settings.year_hours else 0
     return minutes(start)>=minutes(teacher.arrival)-allowance and minutes(end)<=minutes(teacher.departure)+allowance
 
 

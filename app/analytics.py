@@ -1,5 +1,5 @@
 """Measured timetable analytics and an independent constraint audit."""
-from .resources import teacher_available, faculty_available_slots
+from .resources import year_available, teacher_available, faculty_available_slots
 from collections import defaultdict, Counter
 import math
 from .domain import Configuration, minutes
@@ -39,6 +39,8 @@ def analyze(record):
             violations.append(f'{s.code}: ineligible room or insufficient seats.')
         if not settings.fits(e['day'],e['slot'],e['duration']):
             violations.append(f'{s.code}: session crosses a break, blocked period, or end of day.')
+        if not year_available(settings,g,periods[e['slot']][0],periods[e['slot']+e['duration']-1][1]):
+            violations.append(f"Division {g.division}: session outside academic year hours.")
         if not teacher_available(config,t,e['kind'],periods[e['slot']][0],periods[e['slot']+e['duration']-1][1]):
             violations.append(f'{t.name}: session is outside working hours.')
         if not lecture_allowed(t,e['kind'],periods[e['slot']][0],periods[e['slot']+e['duration']-1][1]):
@@ -109,7 +111,7 @@ def analyze(record):
                     if load>=len(settings.days) and settings.available(day):
                         violations.append(f'Division {group.division}, {settings.days[day]}: required teaching day is empty.')
                     continue
-                if settings.start_at_opening and min(used) != settings.available(day)[0]:
+                if settings.start_at_opening and min(used) != next((p for p in settings.available(day) if year_available(settings,group,*periods[p])),None):
                     violations.append(f'Division {group.division}, {settings.days[day]}: starts after the first available period.')
                 holes=sum(p not in used for p in settings.available(day) if min(used)<=p<=max(used))
                 gaps+=holes

@@ -34,14 +34,14 @@ def test_all_eight_repeated_and_exports(monkeypatch,tmp_path):
  with TestClient(app) as client:
   for i in range(3):
    start=time.monotonic();resp=client.post('/api/generations',json={'time_limit':5,'continue_latest':False});assert resp.status_code==200,resp.text
-   g=resp.json();assert g['result']['status']=='feasible';assert len({e['group_id'] for e in g['result']['entries']})==8
-   a=analyze(g);assert a['hard_conflicts']==0 and a['internal_gaps']==0
-   assert len(g['result']['lab_availability_exceptions'])==1
-   assert g['result']['lab_availability_exceptions'][0]['minutes_after']==45
-   c=Configuration(**g['config']);teachers={t.id:t for t in c.teachers};p=c.settings.periods()
-   for e in g['result']['entries']:
-    if e['kind']=='lecture':assert teachers[e['teacher_id']].arrival<=p[e['slot']][0] and p[e['slot']][1]<=teachers[e['teacher_id']].departure
-   print('All eight, repeat',i+1,round(time.monotonic()-start,3),'seconds')
+   result=resp.json()['result']
+   assert result['status']=='infeasible'
+   assert any(i['code']=='LAB_WINDOW_CAPACITY' for i in result['issues'])
+  # Previously published timetables keep their recorded policy when exported.
+  from app.storage import get_generation
+  g=get_generation(12)
+  c=Configuration(**g['config'])
+  assert analyze(g)['hard_conflicts']==0
   ls=layouts(g);assert all('Lab-only availability allowance' in l['headers'][3] for l in ls)
   assert sum('*' in cell['text'] for l in ls for cell in l['cells'])==1
   book=load_workbook(io.BytesIO(excel(g)));assert len(book.worksheets)==8

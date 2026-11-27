@@ -19,19 +19,18 @@ def test_all_eight_repeat_generation_and_required_lab(monkeypatch,tmp_path):
             start=time.monotonic()
             response=client.post('/api/generations',json={'time_limit':5,'continue_latest':False})
             assert response.status_code==200,response.text
-            g=response.json();assert g['result']['status']=='feasible'
-            assert len({e['group_id'] for e in g['result']['entries']})==8
-            a=analyze(g);assert a['hard_conflicts']==0 and a['internal_gaps']==0
-            assert g['result']['summary']['reused_placements']
-            print('all-eight repeat',repeat+1,'seconds',round(time.monotonic()-start,3))
+            result=response.json()['result']
+            assert result['status']=='infeasible'
+            assert any(i['code']=='LAB_WINDOW_CAPACITY' for i in result['issues'])
         payload=client.get('/api/config').json()
         teacher=next(t for t in payload['configuration']['teachers'] if t['id']=='t6')
         teacher.update(preferred_lab_ids=['lab6'],lab_preference_mode='required')
         assert client.put('/api/config',json=payload).status_code==200
-        response=client.post('/api/generations',json={'time_limit':20,'continue_latest':False})
+        group=next(o['group_id'] for o in payload['configuration']['offerings'] if o['teacher_id']=='t6' and o['labs'])
+        response=client.post('/api/generations',json={'group_ids':[group],'time_limit':20,'continue_latest':False})
         assert response.status_code==200,response.text
         g=response.json();assert g['result']['status']=='feasible'
-        assert len({e['group_id'] for e in g['result']['entries']})==8
+        assert group in {e['group_id'] for e in g['result']['entries']}
         assert analyze(g)['hard_conflicts']==0
         assert all(e['room_id']=='lab6' for e in g['result']['entries'] if e['teacher_id']=='t6' and e['kind']=='lab')
 
