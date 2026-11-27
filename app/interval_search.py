@@ -54,6 +54,8 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False, seed_en
         teacher=teacher_map.get(item.teacher_id)
         available=sum(a>=teacher.arrival and b<=teacher.departure for a,b in periods)*days if teacher else days*width
         return loads[item.teacher_id]/max(1,available)
+    from .lab_capacity import excluded_lab_starts
+    excluded = excluded_lab_starts(config) if config.settings.year_hours else {}
     for o in sorted(config.offerings,key=pressure,reverse=True):
         for kind,count,duration in session_specs(config,o):
             key=booking_key(config,o,kind)
@@ -68,6 +70,7 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False, seed_en
             else:return None
             teacher=teachers.get(o.teacher_id)
             domain=[d*width+p for d in range(days) for p in range(width) if s.fits(d,p,duration) and (not aligned_labs or kind!='lab' or p%duration==0)
+                and (kind!="lab" or (d,p) not in excluded.get(o.id, ()))
                 and all(year_available(s,groups[m.group_id],periods[p][0],periods[p+duration-1][1]) for m in members)
                 and (not teacher or (teacher_available(config,teacher,kind,periods[p][0],periods[p+duration-1][1]) and lecture_allowed(teacher,kind,periods[p][0],periods[p+duration-1][1])))]
             if not domain:return {'status':'infeasible','entries':[]}

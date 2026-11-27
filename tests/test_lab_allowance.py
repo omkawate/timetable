@@ -32,6 +32,10 @@ def test_lab_only_boundaries_and_solver():
 def test_all_eight_repeated_and_exports(monkeypatch,tmp_path):
  db=tmp_path/'test.db';shutil.copyfile(ROOT/'data/unisched.db',db);monkeypatch.setenv('UNISCHED_DB',str(db))
  with TestClient(app) as client:
+  original=client.get("/api/config").json()
+  overloaded=json.loads(json.dumps(original))
+  overloaded["configuration"]["settings"]["days"]=overloaded["configuration"]["settings"]["days"][:4]
+  assert client.put("/api/config",json=overloaded).status_code==200
   for i in range(3):
    start=time.monotonic();resp=client.post('/api/generations',json={'time_limit':5,'continue_latest':False});assert resp.status_code==200,resp.text
    result=resp.json()['result']

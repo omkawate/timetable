@@ -27,8 +27,9 @@ def preflight(config: Configuration):
     hour = settings.period_minutes/60
     problems = []
     if settings.year_hours:
-        from .lab_capacity import conflicts
+        from .lab_capacity import conflicts, faculty_conflicts
         problems.extend(issue("LAB_WINDOW_CAPACITY", reason, "Review eligible room capacity for these practicals.") for reason in conflicts(config))
+        problems.extend(issue("LAB_FACULTY_CAPACITY", reason, "Review faculty availability and eligible rooms.") for reason in faculty_conflicts(config))
     from .parallel import elective_problems
     problems.extend(issue('COMBINED_ELECTIVES',p,'Review the combined elective enrollment and matching A/B teaching assignments.') for p in elective_problems(config))
     teacher_slots, unit_slots, room_slots, elective_slots = (defaultdict(int) for _ in range(4))
@@ -90,9 +91,10 @@ def preflight(config: Configuration):
             problems.append(issue('TEACHER_AVAILABILITY',f'{teacher.name} needs {slots} periods but availability and the daily cap allow only {available} periods per week.',
                                   'Extend availability, adjust the daily cap, or reassign subjects.'))
     for group in config.groups:
+        year_slots=sum(year_available(settings,group,*periods[p]) for day in range(len(settings.days)) for p in settings.available(day))
         for unit in student_units(config,group):
-            if unit_slots[unit] > weekly_slots:
-                problems.append(issue('DIVISION_LOAD',f'Semester {group.semester}, Division {group.division} ({unit}) needs {unit_slots[unit]} periods; only {weekly_slots} are available.',
+            if unit_slots[unit] > year_slots:
+                problems.append(issue('DIVISION_LOAD',f'Semester {group.semester}, Division {group.division} ({unit}) needs {unit_slots[unit]} periods; only {year_slots} are available for this academic year.',
                                       'Reduce requirements or extend the college calendar.'))
         if not any(o.group_id == group.id for o in config.offerings):
             problems.append(issue('NO_ASSIGNMENTS',f'Semester {group.semester}, Division {group.division} has no teaching assignments.',
@@ -229,6 +231,8 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
         assumptions[literal.Index()] = diagnostic
         return literal
 
+    from .lab_capacity import excluded_lab_starts
+    excluded = excluded_lab_starts(selected) if selected.settings.year_hours else {}
     for item in selected.offerings:
         teacher, subject, group = teachers.get(item.teacher_id), subjects[item.subject_id], groups[item.group_id]
         required = assumption('required_'+item.id,issue('ASSIGNMENT_CONFLICT',
@@ -248,6 +252,8 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
                 rooms=[SimpleNamespace(id=None)]
             for day in range(len(days)):
                 for slot in range(len(periods)):
+                    if kind=="lab" and (day,slot) in excluded.get(item.id, ()):
+                        continue
                     if not settings.fits(day,slot,duration) or not year_available(settings,group,periods[slot][0],periods[slot+duration-1][1]):
                         continue
                     if not teacher_available(selected,teacher,kind,periods[slot][0],periods[slot+duration-1][1]):

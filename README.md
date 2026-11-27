@@ -4,9 +4,9 @@ University timetable planning for **Datta Meghe College of Engineering, Airoli, 
 
 ## Scheduling hours
 
-New timetables enforce recorded faculty hours for the whole session. Second and third year use 09:00–16:45, and final year uses 10:00–17:45. The scheduler prefers 11:00–13:00 for final-year labs. Academic setup supports assignment filters by year, faculty, session type and batch. Review assignments before generating to choose fixed or automatic rooms. Remedial lectures can be entered from Tutorials / remedial.
+Lectures, tutorials and projects must fit fully inside faculty hours. Labs may finish up to 45 minutes after departure, within the academic year window. No session may begin before faculty arrival. Second and third year use 09:00–16:45, and final year uses 10:00–17:45. The scheduler prefers 11:00–13:00 for final-year labs. Academic setup supports assignment filters by year, faculty, session type and batch. Review assignments before generating to choose fixed or automatic rooms. Remedial lectures can be entered from Tutorials / remedial.
 
-The bundled data requires 103 two-hour practicals in six labs by 16:45. Those labs have capacity for 90 such sessions per week. Generation explains this constraint before searching. Previous full-department exports and saved plans use the historical timing rules.
+For each import, the scheduler counts required practicals against eligible room and faculty windows. In the bundled data, second and third year alone need 90 two-hour bookings in six laboratories by 16:45, filling the available early blocks. The full department is infeasible under the current rules. New datasets are evaluated separately. Previous full-department exports and saved plans use the historical timing rules.
 
 ## Run on Windows
 

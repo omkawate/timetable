@@ -12,6 +12,7 @@ def configuration():
     source = Path(__file__).resolve().parents[1] / 'data/unisched.db'
     with sqlite3.connect(f'file:{source}?immutable=1', uri=True) as db:
         config = Configuration(**json.loads(db.execute('SELECT body FROM configuration').fetchone()[0]))
+    config.settings.lab_availability_allowance_minutes = 0
     config.settings.year_hours = True
     config.settings.start_at_opening = False
     return config

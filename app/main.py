@@ -128,11 +128,31 @@ def meta():
 def configuration():
     return storage.get_config()
 
+def combined_enrollment(config):
+    if config.settings.combined_elective_students:
+        return config.settings.combined_elective_students
+    # Compatibility with the bundled curriculum, whose older database predates
+    # explicit combined enrollment. Other curricula use their own assignments.
+    legacy = {'IS':60, 'STQA':60}
+    subjects = {s.id:s for s in config.subjects}
+    pairs = {}
+    for group in config.groups:
+        if group.semester == 7 and group.division.upper() in ('A','B'):
+            pairs.setdefault(group.department_id, []).append(group)
+    for groups in pairs.values():
+        if len(groups)!=2 or sum(g.strength for g in groups)!=120:
+            continue
+        if all(set(legacy) <= {subjects[o.subject_id].code for o in config.offerings
+                               if o.group_id==g.id and o.lectures} for g in groups):
+            return legacy
+    return {}
+
+
 @app.put('/api/config')
 def save_configuration(payload: ConfigUpdate):
     from .resources import effective_limits
     calculation=payload.configuration.model_copy(deep=True)
-    calculation.settings.combined_elective_students={'IS':60,'STQA':60} if any(g.semester==7 for g in calculation.groups) else {}
+    calculation.settings.combined_elective_students=combined_enrollment(calculation)
     calculated=effective_limits(calculation)
     for teacher in payload.configuration.teachers:
         if teacher.auto_workload:
@@ -148,7 +168,7 @@ def save_configuration(payload: ConfigUpdate):
 def faculty_workload_report():
     from .resources import faculty_workload,effective_limits
     config=Configuration(**storage.get_config()['configuration'])
-    config.settings.combined_elective_students={'IS':60,'STQA':60} if any(g.semester==7 for g in config.groups) else {}
+    config.settings.combined_elective_students=combined_enrollment(config)
     return faculty_workload(effective_limits(config))
 
 class ResetRequest(BaseModel):
@@ -174,6 +194,16 @@ def export_configuration():
 def sample_csv():
     return FileResponse(OFFICIAL_CSV, media_type='text/csv', filename=OFFICIAL_CSV.name)
 
+def scheduling_policy(config):
+    """Apply operational rules to a copy; imported academic records stay intact."""
+    settings = config.settings.model_copy(update={
+        'year_hours': True,
+        'lab_availability_allowance_minutes': 45,
+    })
+    settings.combined_elective_students=combined_enrollment(config)
+    return config.model_copy(update={'settings': settings})
+
+
 @app.post('/api/import/preview')
 async def import_preview(file: UploadFile = File(...)):
     try:
@@ -183,12 +213,12 @@ async def import_preview(file: UploadFile = File(...)):
     finally:
         await file.close()
     return {'configuration': config.model_dump(), 'counts': {k: len(v) for k,v in config.model_dump().items() if isinstance(v,list)},
-            'issues': preflight(config)}
+            'issues': preflight(scheduling_policy(config))}
 
 @app.get('/api/validate')
 def validate_configuration():
     config = Configuration(**storage.get_config()['configuration'])
-    return {'issues': preflight(config)}
+    return {'issues': preflight(scheduling_policy(config))}
 
 @app.post('/api/calendar/preview')
 def preview_calendar(settings: Settings):
@@ -205,15 +235,13 @@ def generate_timetable(payload: GenerateRequest):
     try:
         current = storage.get_config()
         config = Configuration(**current['configuration'])
-        settings = config.settings.model_dump()
+        settings = scheduling_policy(config).settings.model_dump()
         settings['classroom_run_length'] = payload.classroom_run_length or 2
-        settings['year_hours'] = True
-        settings['lab_availability_allowance_minutes'] = 0
         settings['practical_classroom_codes'] = []
         settings['prefer_parallel_batches'] = True
         settings['balanced_days'] = payload.balanced_days
         settings['start_at_opening'] = payload.start_at_opening
-        settings['combined_elective_students'] = {'IS':60,'STQA':60} if any(g.semester==7 for g in config.groups) else {}
+        settings['combined_elective_students'] = combined_enrollment(config)
         if payload.start_time is not None and payload.start_time != settings['start']:
             old_periods = config.settings.periods()
             settings['start'] = payload.start_time
@@ -235,8 +263,9 @@ def generate_timetable(payload: GenerateRequest):
             if not set(payload.group_ids) <= {g.id for g in groups}:
                 raise HTTPException(422,'Selected divisions must belong to the chosen department and semester.')
             groups = [g for g in groups if g.id in payload.group_ids]
-        if any(g.semester==7 and g.division.upper() in ('A','B') for g in groups):
-            departments={g.department_id for g in groups if g.semester==7}
+        from .resources import group_options
+        departments={g.department_id for g in groups if group_options(config,g)}
+        if departments:
             groups=list({g.id:g for g in groups+[g for g in config.groups if g.department_id in departments and g.semester==7 and g.division.upper() in ('A','B')]}.values())
         if not groups:
             raise HTTPException(422,'Choose at least one division with academic data.')

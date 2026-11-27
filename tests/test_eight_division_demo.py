@@ -15,6 +15,10 @@ ROOT=Path(__file__).resolve().parents[1]
 def test_all_eight_repeat_generation_and_required_lab(monkeypatch,tmp_path):
     db=tmp_path/'demo.db';shutil.copyfile(ROOT/'tests/demo_unisched.db',db);monkeypatch.setenv('UNISCHED_DB',str(db))
     with TestClient(app) as client:
+        original=client.get("/api/config").json()
+        overloaded=json.loads(json.dumps(original))
+        overloaded["configuration"]["settings"]["days"]=overloaded["configuration"]["settings"]["days"][:4]
+        assert client.put("/api/config",json=overloaded).status_code==200
         for repeat in range(3):
             start=time.monotonic()
             response=client.post('/api/generations',json={'time_limit':5,'continue_latest':False})
@@ -23,6 +27,7 @@ def test_all_eight_repeat_generation_and_required_lab(monkeypatch,tmp_path):
             assert result['status']=='infeasible'
             assert any(i['code']=='LAB_WINDOW_CAPACITY' for i in result['issues'])
         payload=client.get('/api/config').json()
+        payload['configuration']=original['configuration']
         teacher=next(t for t in payload['configuration']['teachers'] if t['id']=='t6')
         teacher.update(preferred_lab_ids=['lab6'],lab_preference_mode='required')
         assert client.put('/api/config',json=payload).status_code==200

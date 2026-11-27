@@ -81,6 +81,8 @@ def preference_cost(config,offering,kind,room_id,start,end):
     group=next(g for g in config.groups if g.id==offering.group_id)
     cost=0
     if config.settings.year_hours and kind=='lab' and start!='00:00':
+        if teacher and end>teacher.departure:
+            cost+=10
         if group.semester in (7,8) and (start,end)!=('11:00','13:00'):
             cost+=5
         if teacher and teacher.arrival=='09:45' and teacher.departure=='17:45' and start!='15:45':
@@ -135,8 +137,9 @@ def teacher_available(config,teacher,kind,start,end):
     """Explicit lab-only allowance; never modifies recorded working hours."""
     from .calendar import minutes
     if teacher is None:return True
-    allowance=config.settings.lab_availability_allowance_minutes if kind=='lab' and not config.settings.year_hours else 0
-    return minutes(start)>=minutes(teacher.arrival)-allowance and minutes(end)<=minutes(teacher.departure)+allowance
+    allowance=config.settings.lab_availability_allowance_minutes if kind=='lab' else 0
+    before=0 if config.settings.year_hours else allowance
+    return minutes(start)>=minutes(teacher.arrival)-before and minutes(end)<=minutes(teacher.departure)+allowance
 
 
 def faculty_available_slots(config,teacher,day):
