@@ -65,7 +65,7 @@ class GenerateRequest(BaseModel):
     start_at_opening: bool = False
     classroom_run_length: int | None = Field(default=None, ge=2, le=3, strict=True)
 
-    final_year_from_ten: bool = False
+    final_year_from_ten: bool = True
     start_time: Literal['09:00','10:00'] | None = None
     # Accept old clients without allowing them to bypass room eligibility.
     flexible_practicals: bool = False
