@@ -198,6 +198,7 @@ def scheduling_policy(config):
     """Apply operational rules to a copy; imported academic records stay intact."""
     settings = config.settings.model_copy(update={
         'year_hours': True,
+        'flexible_year_hours': False,
         'lab_availability_allowance_minutes': 45,
     })
     settings.combined_elective_students=combined_enrollment(config)
@@ -269,16 +270,21 @@ def generate_timetable(payload: GenerateRequest):
             groups=list({g.id:g for g in groups+[g for g in config.groups if g.department_id in departments and g.semester==7 and g.division.upper() in ('A','B')]}.values())
         if not groups:
             raise HTTPException(422,'Choose at least one division with academic data.')
+        def compatible(record):
+            saved_settings=Settings(**record['config']['settings']).model_dump()
+            saved_settings['flexible_year_hours']=False
+            return saved_settings==config.settings.model_dump()
+
         base = None
         if payload.base_generation_id:
             base = storage.get_generation(payload.base_generation_id)
-            if not base or base['result']['status'] != 'feasible' or base['config_revision'] != current['revision'] or base['config']['settings']!=config.settings.model_dump():
+            if not base or base['result']['status'] != 'feasible' or base['config_revision'] != current['revision'] or not compatible(base):
                 raise HTTPException(409,'The base timetable must be successful and use the current academic data. Generate a fresh complete plan after editing data.')
         elif payload.continue_latest:
             for candidate in storage.generations():
                 if candidate['status']=='feasible' and candidate['config_revision']==current['revision']:
                     saved=storage.get_generation(candidate['id'])
-                    if saved['config']['settings']==config.settings.model_dump():
+                    if compatible(saved):
                         base=saved
                         break
         seed=base
@@ -293,14 +299,31 @@ def generate_timetable(payload: GenerateRequest):
                         seed=saved
                         break
         from .hints import reference_entries
-        compatible_seed=bool(seed and seed['config']['settings']==config.settings.model_dump())
+        compatible_seed=bool(seed and compatible(seed))
         prepared=seed['result']['entries'] if compatible_seed else reference_entries(config) or (seed['result']['entries'] if seed else None)
         if not prepared:
             from .hints import preference_seed
             prepared=preference_seed(config)
             compatible_seed=bool(prepared)
-        result = generate(config, payload.time_limit, [g.id for g in groups], base['result']['entries'] if base else [],
-                          initial_entries=prepared, reuse_requested=compatible_seed)
+        started=time.monotonic()
+        locked=base['result']['entries'] if base else []
+        strict_budget=min(15, payload.time_limit*0.4)
+        result=generate(config, strict_budget, sorted(target_ids), locked,
+                        initial_entries=prepared, reuse_requested=compatible_seed)
+        if result['status']!='feasible':
+            config.settings.flexible_year_hours=True
+            if not prepared:
+                for candidate in storage.generations():
+                    if candidate['status']=='feasible' and candidate['config_revision']==current['revision']:
+                        record=storage.get_generation(candidate['id'])
+                        if target_ids <= {e['group_id'] for e in record['result']['entries']}:
+                            prepared=record['result']['entries']
+                            seed=record
+                            break
+            budget=max(0.01,payload.time_limit-(time.monotonic()-started))
+            result=generate(config,budget,sorted(target_ids),locked,
+                            initial_entries=prepared,reuse_requested=bool(prepared))
+        result['elapsed_seconds']=round(time.monotonic()-started,3)
         if result['status'] == 'feasible':
             from .preferences import assign_rooms,report
             result['entries']=assign_rooms(config,result['entries'],[e for e in base['result']['entries'] if e['group_id'] not in target_ids] if base else [])

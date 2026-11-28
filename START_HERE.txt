@@ -2,4 +2,4 @@ UniSched — faculty and academic year hours
 
 Extract into a new folder and keep the included data folder. Install 64-bit Python 3.11 or 3.12 and double-click start_windows.bat. Open http://127.0.0.1:8000 and refresh with Ctrl+F5.
 
-Choose a division or semester in Generate. Final-year A and B generate together. With the included academic data, a joint timetable cannot meet all scheduling constraints. See README.md for the timing rules and capacity details. Historical exports and saved timetables use the earlier rules.
+Choose a division or semester in Generate. Final-year A and B generate together. With the included academic data, the full department can use exceptions to the preferred year timings. See README.md for the timing rules and capacity details. Historical exports and saved timetables use the earlier rules.

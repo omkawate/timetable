@@ -10,6 +10,7 @@ from pathlib import Path
 
 def fingerprint(config):
     data=config.model_dump()
+    if not config.settings.flexible_year_hours:data["settings"].pop("flexible_year_hours",None)
     if not config.settings.year_hours:data["settings"].pop("year_hours",None)
     # New optional fields at their defaults do not invalidate older verified snapshots.
     defaults={'auto_workload':False,'preferred_lab_ids':[],'lab_preference_mode':'preferred','lecture_start':None,'lecture_end':None,'lecture_preference_mode':'preferred','lecture_priority':1}
@@ -36,6 +37,7 @@ def reference_entries(config):
 
 def preference_fingerprint(config):
     data=config.model_dump()
+    if not config.settings.flexible_year_hours:data["settings"].pop("flexible_year_hours",None)
     if not config.settings.year_hours:data["settings"].pop("year_hours",None)
     if not data['settings'].get('lab_availability_allowance_minutes'):data['settings'].pop('lab_availability_allowance_minutes',None)
     for t in data['teachers']:

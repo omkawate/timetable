@@ -80,6 +80,9 @@ def preference_cost(config,offering,kind,room_id,start,end):
     room=next((r for r in config.rooms if r.id==room_id),None)
     group=next(g for g in config.groups if g.id==offering.group_id)
     cost=0
+    if config.settings.flexible_year_hours and start!='00:00':
+        if (group.semester in (7,8) and start<'10:00') or (group.semester in (3,4,5,6) and end>'16:45'):
+            cost+=20
     if config.settings.year_hours and kind=='lab' and start!='00:00':
         if teacher and end>teacher.departure:
             cost+=10
@@ -124,6 +127,8 @@ def effective_limits(config):
 
 
 def year_available(settings, group, start, end):
+    if settings.flexible_year_hours:
+        return start >= '09:00' and end <= '17:45'
     if not settings.year_hours:
         return True
     if group.semester in (7, 8):
