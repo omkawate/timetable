@@ -171,6 +171,23 @@ def faculty_workload_report():
     config.settings.combined_elective_students=combined_enrollment(config)
     return faculty_workload(effective_limits(config))
 
+@app.get('/api/faculty-workload/breakdown')
+def faculty_breakdown(generation_id: int | None = None):
+    from .workload import breakdown
+    if generation_id is None:
+        config = Configuration(**storage.get_config()['configuration'])
+        config.settings.combined_elective_students = combined_enrollment(config)
+        return {'rows': breakdown(config), 'scope': 'All divisions in current Academic setup'}
+    record = storage.get_generation(generation_id)
+    if record is None or record['result']['status'] != 'feasible':
+        raise HTTPException(404, 'Choose a successful saved timetable.')
+    config = Configuration(**record['config'])
+    entries = record['result']['entries']
+    scheduled = {e['group_id'] for e in entries}
+    return {'rows': breakdown(config, entries),
+            'scope': f'{len(scheduled)} of {len(config.groups)} divisions in this saved timetable'}
+
+
 class ResetRequest(BaseModel):
     revision: int
     confirmation: Literal['DELETE ALL DATA']

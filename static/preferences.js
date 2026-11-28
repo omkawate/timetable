@@ -1,8 +1,20 @@
 'use strict';
 async function loadFacultyDetails(){
  const node=document.getElementById('faculty-load-details');if(!node)return;
- try{const rows=await api('/api/faculty-workload');if(!node.isConnected)return;
- node.innerHTML=table(['Faculty','Lecture hours','Practical hours','Tutorial hours','Supervised project hours','Total / limit','Available hours',''],rows.map(t=>cells([esc(t.name),t.lecture,t.lab,t.tutorial,t.project,`${t.total} / ${t.weekly_limit}${t.auto_workload?' (automatic)':''}`,t.available_hours,`<button class="button small" data-action="edit-faculty" data-id="${esc(t.id)}">Edit preferences</button>`])))+'<p class="inline-help">These are assigned physical teaching hours, not student-hours. Actual scheduled hours are shown in Analytics. Automatic limits prevent artificial cap failures; hours beyond real faculty availability still require a valid correction.</p>';
+ const id=document.getElementById('workload-source').value;
+ const hours=n=>Number(n.toFixed(2));
+ try{
+  const report=await api('/api/faculty-workload/breakdown'+(id?'?generation_id='+encodeURIComponent(id):''));
+  if(!node.isConnected)return;
+  const rows=report.rows.map(t=>{
+   const detail=t.details.length?table(['Subject','Division / batch','Type','Weekly calculation','Hours'],t.details.map(d=>cells([
+    esc(d.subject)+' · '+esc(d.code),d.scope.map(esc).join(' + '),esc(d.kind),
+    d.count+' × '+d.minutes+' min',hours(d.hours)]))):'No teaching sessions in this source.';
+   const edit=id?'':`<button class="button small" data-action="edit-faculty" data-id="${esc(t.id)}">Edit preferences</button>`;
+   return cells([esc(t.name),...['lecture','lab','tutorial','project'].map(k=>hours(t.hours[k])),hours(t.total),t.limit,
+    `<details><summary>Show calculation</summary>${detail}<strong>Total: ${hours(t.total)} h/week</strong></details>`+edit]);
+  });
+  node.innerHTML='<p>'+esc(report.scope)+'</p>'+table(['Faculty','Lectures (h)','Labs (h)','Tutorials (h)','Projects (h)',id?'Scheduled h/week':'Assigned h/week','Weekly limit (h)','Calculation'],rows);
  }catch(e){if(node.isConnected)node.textContent=e.message;}
 }
 const renderBeforePreferences=render;
