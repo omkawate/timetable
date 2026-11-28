@@ -127,6 +127,8 @@ def effective_limits(config):
 
 
 def year_available(settings, group, start, end):
+    if settings.final_year_from_ten and group.semester in (7, 8) and start < '10:00':
+        return False
     if settings.flexible_year_hours:
         return start >= '09:00' and end <= '17:45'
     if not settings.year_hours:

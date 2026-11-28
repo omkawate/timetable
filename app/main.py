@@ -65,6 +65,7 @@ class GenerateRequest(BaseModel):
     start_at_opening: bool = False
     classroom_run_length: int | None = Field(default=None, ge=2, le=3, strict=True)
 
+    final_year_from_ten: bool = False
     start_time: Literal['09:00','10:00'] | None = None
     # Accept old clients without allowing them to bypass room eligibility.
     flexible_practicals: bool = False
@@ -254,6 +255,7 @@ def generate_timetable(payload: GenerateRequest):
         current = storage.get_config()
         config = Configuration(**current['configuration'])
         settings = scheduling_policy(config).settings.model_dump()
+        settings['final_year_from_ten'] = payload.final_year_from_ten
         settings['classroom_run_length'] = payload.classroom_run_length or 2
         settings['practical_classroom_codes'] = []
         settings['prefer_parallel_batches'] = True

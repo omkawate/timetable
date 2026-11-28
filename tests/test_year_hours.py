@@ -42,3 +42,17 @@ def test_conflicting_shifts_and_reusable_draft():
 def test_full_week_capacity():
     result = generate(configuration(), 5)
     assert any(i['code']=='LAB_WINDOW_CAPACITY' and '103' in i['problem'] and '90' in i['problem'] for i in result['issues'])
+
+
+def test_final_year_earliest_start_holds_during_fallback():
+    c = configuration()
+    final = next(g for g in c.groups if g.semester == 7)
+    second = next(g for g in c.groups if g.semester == 3)
+    c.settings.flexible_year_hours = True
+    assert year_available(c.settings, final, '09:00', '11:00')
+    c.settings.final_year_from_ten = True
+    for flexible in (False, True):
+        c.settings.flexible_year_hours = flexible
+        assert not year_available(c.settings, final, '09:00', '11:00')
+        assert year_available(c.settings, final, '10:00', '11:00')
+        assert year_available(c.settings, second, '09:00', '11:00')
