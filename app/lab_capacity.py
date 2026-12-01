@@ -18,7 +18,7 @@ def booking_pools(config):
         teacher = teachers.get(assignment.teacher_id)
         starts = {(d, p) for d in range(len(settings.days)) for p in settings.available(d)
                   if settings.fits(d, p, duration)
-                  and year_available(settings, group, periods[p][0], periods[p+duration-1][1])
+                  and year_available(settings, group, periods[p][0], periods[p+duration-1][1],'lab')
                   and teacher_available(config, teacher, 'lab', periods[p][0], periods[p+duration-1][1])}
         if starts and rooms:
             latest = max(p + duration - 1 for d, p in starts)

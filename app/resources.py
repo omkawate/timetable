@@ -126,7 +126,9 @@ def effective_limits(config):
     return config
 
 
-def year_available(settings, group, start, end):
+def year_available(settings, group, start, end, kind=None):
+    if settings.final_labs_by_1545 and group.semester in (7, 8) and kind == 'lab' and end > '15:45':
+        return False
     if settings.final_year_from_ten and group.semester in (7, 8) and start < '10:00':
         return False
     if settings.flexible_year_hours:

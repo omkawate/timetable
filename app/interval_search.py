@@ -71,7 +71,7 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False, seed_en
             teacher=teachers.get(o.teacher_id)
             domain=[d*width+p for d in range(days) for p in range(width) if s.fits(d,p,duration) and (not aligned_labs or kind!='lab' or p%duration==0)
                 and (kind!="lab" or (d,p) not in excluded.get(o.id, ()))
-                and all(year_available(s,groups[m.group_id],periods[p][0],periods[p+duration-1][1]) for m in members)
+                and all(year_available(s,groups[m.group_id],periods[p][0],periods[p+duration-1][1],kind) for m in members)
                 and (not teacher or (teacher_available(config,teacher,kind,periods[p][0],periods[p+duration-1][1]) and lecture_allowed(teacher,kind,periods[p][0],periods[p+duration-1][1])))]
             if not domain:return {'status':'infeasible','entries':[]}
             matches=sorted([e for e in seed if e['offering_id']==o.id and e['kind']==kind],key=lambda e:(e['day'],e['slot']))

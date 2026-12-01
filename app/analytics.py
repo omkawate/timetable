@@ -39,7 +39,7 @@ def analyze(record):
             violations.append(f'{s.code}: ineligible room or insufficient seats.')
         if not settings.fits(e['day'],e['slot'],e['duration']):
             violations.append(f'{s.code}: session crosses a break, blocked period, or end of day.')
-        if not year_available(settings,g,periods[e['slot']][0],periods[e['slot']+e['duration']-1][1]):
+        if not year_available(settings,g,periods[e['slot']][0],periods[e['slot']+e['duration']-1][1],e['kind']):
             violations.append(f"Division {g.division}: session outside academic year hours.")
         if not teacher_available(config,t,e['kind'],periods[e['slot']][0],periods[e['slot']+e['duration']-1][1]):
             violations.append(f'{t.name}: session is outside working hours.')

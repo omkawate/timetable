@@ -57,8 +57,8 @@ def test_new_department_import_and_repeat(monkeypatch,tmp_path):
 def test_only_feasible_lab_uses_departure_allowance():
     from app.scheduler import generate
     c = scheduling_policy(Configuration(
-        groups=[dict(id='Z',division='Z',semester=8)],
-        subjects=[dict(id='studio',name='Studio',code='DES',semester=8)],
+        groups=[dict(id='Z',division='Z',semester=1)],
+        subjects=[dict(id='studio',name='Studio',code='DES',semester=1)],
         offerings=[dict(id='practice',group_id='Z',subject_id='studio',teacher_id='staff',lectures=0,labs=1)],
         teachers=[dict(id='staff',name='Lab faculty',arrival='15:45',departure='17:00',max_hours=8)],
         rooms=[dict(id='studio_lab',name='Studio lab',kind='lab',capacity=80)],

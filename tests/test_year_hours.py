@@ -56,3 +56,17 @@ def test_final_year_earliest_start_holds_during_fallback():
         assert not year_available(c.settings, final, '09:00', '11:00')
         assert year_available(c.settings, final, '10:00', '11:00')
         assert year_available(c.settings, second, '09:00', '11:00')
+
+
+def test_final_practicals_end_by_1545_even_in_flexible_search():
+    c = configuration()
+    c.settings.final_labs_by_1545 = True
+    c.settings.final_year_from_ten = True
+    for flexible in (False, True):
+        c.settings.flexible_year_hours = flexible
+        for semester in (7, 8):
+            group = c.groups[-1].model_copy(update={'semester': semester})
+            assert year_available(c.settings, group, '13:45', '15:45', 'lab')
+            assert not year_available(c.settings, group, '14:45', '16:45', 'lab')
+            assert year_available(c.settings, group, '15:45', '16:45', 'lecture')
+            assert not year_available(c.settings, group, '09:00', '11:00', 'lab')

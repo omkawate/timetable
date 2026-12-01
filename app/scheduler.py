@@ -71,7 +71,7 @@ def preflight(config: Configuration):
             if item.teacher_id is None:
                 continue
             teacher = teachers[item.teacher_id]
-            possible = any(settings.fits(day,slot,duration) and year_available(settings,group,periods[slot][0],periods[slot+duration-1][1]) and teacher_available(config,teacher,kind,periods[slot][0],periods[slot+duration-1][1]) and lecture_allowed(teacher,kind,*[periods[slot][0],periods[slot+duration-1][1]])
+            possible = any(settings.fits(day,slot,duration) and year_available(settings,group,periods[slot][0],periods[slot+duration-1][1],kind) and teacher_available(config,teacher,kind,periods[slot][0],periods[slot+duration-1][1]) and lecture_allowed(teacher,kind,*[periods[slot][0],periods[slot+duration-1][1]])
                            for day in range(len(settings.days)) for slot in range(len(periods)))
             if not possible:
                 problems.append(issue('LAB_AVAILABILITY' if kind != 'lecture' else 'TEACHER_AVAILABILITY',
@@ -254,7 +254,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
                 for slot in range(len(periods)):
                     if kind=="lab" and (day,slot) in excluded.get(item.id, ()):
                         continue
-                    if not settings.fits(day,slot,duration) or not year_available(settings,group,periods[slot][0],periods[slot+duration-1][1]):
+                    if not settings.fits(day,slot,duration) or not year_available(settings,group,periods[slot][0],periods[slot+duration-1][1],kind):
                         continue
                     if not teacher_available(selected,teacher,kind,periods[slot][0],periods[slot+duration-1][1]):
                         continue

@@ -30,6 +30,7 @@ class Block(BaseModel):
     reason: str = Field(default='College activity', min_length=1, max_length=60)
 
 class Settings(BaseModel):
+    final_labs_by_1545: bool = False
     final_year_from_ten: bool = False
     flexible_year_hours: bool = False
     year_hours: bool = False  # Historical snapshots retain their scheduling rules.

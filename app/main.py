@@ -217,6 +217,7 @@ def scheduling_policy(config):
     settings = config.settings.model_copy(update={
         'year_hours': True,
         'flexible_year_hours': False,
+        'final_labs_by_1545': True,
         'lab_availability_allowance_minutes': 45,
     })
     settings.combined_elective_students=combined_enrollment(config)
