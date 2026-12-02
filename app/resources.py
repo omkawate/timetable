@@ -48,8 +48,8 @@ def eligible_rooms(config, offering, kind):
     teacher=next((t for t in config.teachers if t.id==offering.teacher_id),None)
     required=teacher.preferred_lab_ids if teacher and expected=='lab' and kind in ('lab','project') and teacher.lab_preference_mode=='required' else []
     allotted=config.settings.lecture_rooms_by_year.get(str((group.semester+1)//2)) if kind=="lecture" else None
-    return [room for room in config.rooms if (allotted is None or room.id in allotted) and room.kind == expected and (not required or room.id in required) and (not fixed or room.id == fixed)
-            and room.capacity >= size and room.department_id in (None, group.department_id)
+    return [room for room in config.rooms if (config.settings.lecture_room_backup or allotted is None or room.id in allotted) and room.kind == expected and (not required or room.id in required) and (not fixed or room.id == fixed)
+            and (kind=="lecture" or room.capacity >= size) and room.department_id in (None, group.department_id)
             and (not room.eligible_years or (group.semester+1)//2 in room.eligible_years)]
 
 
@@ -81,6 +81,9 @@ def preference_cost(config,offering,kind,room_id,start,end):
     room=next((r for r in config.rooms if r.id==room_id),None)
     group=next(g for g in config.groups if g.id==offering.group_id)
     cost=0
+    allotted=config.settings.lecture_rooms_by_year.get(str((group.semester+1)//2))
+    if kind=='lecture' and room_id and config.settings.lecture_room_backup and allotted and room_id not in allotted:
+        cost+=10000
     if config.settings.flexible_year_hours and start!='00:00':
         if (group.semester in (7,8) and start<'10:00') or (group.semester in (3,4,5,6) and end>'16:45'):
             cost+=20

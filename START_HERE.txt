@@ -8,5 +8,4 @@ The latest saved plan schedules all eight divisions. Final-year A and B labs fin
 
 Lecture room allotment for the current academic configuration:
 Second year: 705, 709, 303. Third and fourth year share 801, 803, 809.
-Room 809 is configured for 70 seats to match 801; confirm its actual capacity in Rooms & labs.
-Previously saved versions and their exports retain their original rooms. Generate all divisions together to apply the new allotment.
+Lecture rooms are selected without using student headcount. Allotted rooms have priority; another available eligible classroom can be used as a backup. The latest saved plan and matching exports include the new allocation.

@@ -5,8 +5,8 @@ from .resources import eligible_rooms,booking_key,preference_cost,unreserved_pro
 from .classrooms import require_classroom_runs
 
 
-def assign_rooms(config,entries,locked=(),seconds=5):
-    if not any(t.preferred_lab_ids for t in config.teachers) and not any(r.preferred_years for r in config.rooms):return entries
+def assign_rooms(config,entries,locked=(),seconds=5,force=False):
+    if not force and not config.settings.lecture_room_backup and not any(t.preferred_lab_ids for t in config.teachers) and not any(r.preferred_years for r in config.rooms):return entries
     model=cp_model.CpModel();offerings={o.id:o for o in config.offerings};by_booking={};busy=defaultdict(list);candidates=[];costs=[]
     fixed={(e['offering_id'],e['kind'],e['day'],e['slot']):e['room_id'] for e in locked}
     periods=config.settings.periods()

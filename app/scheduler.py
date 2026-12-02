@@ -160,7 +160,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
                 ] if settings.balanced_days else [])+[
                     'Revalidated compatible saved placements and saved them as a new draft.' if reused else 'Placed every requested lecture, lab, and project in the selected plan without teacher, student, or room collisions.',
                     f'Kept student days consecutive within {settings.start}–{settings.end}, excluding breaks and blocked periods. '+('Every batch starts at college opening.' if settings.start_at_opening else 'Batches may arrive later; no internal gaps are allowed.'),
-                    'Assigned only rooms with sufficient seats and matching department/year eligibility. Shared rooms are allocated dynamically when Auto is selected.',
+                    'Assigned rooms with matching department and year eligibility. Shared rooms are allocated dynamically when Auto is selected.',
                     'Combined A+B IS/STQA options run simultaneously in separate classrooms on different days.' if settings.combined_elective_students else 'Reserved separate elective periods within each department and semester, including across divisions.',
                     'Respected teacher coming/leaving times, daily and weekly limits, and lab/project eligibility. Sessions never cross breaks.',
                     f'Preserved {len(locked)} sessions outside the selected divisions from the base timetable.' if locked else 'Created a fresh plan for the selected scope.',

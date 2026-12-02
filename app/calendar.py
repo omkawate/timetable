@@ -30,6 +30,7 @@ class Block(BaseModel):
     reason: str = Field(default='College activity', min_length=1, max_length=60)
 
 class Settings(BaseModel):
+    lecture_room_backup: bool = False
     lecture_rooms_by_year: dict[str,list[str]] = Field(default_factory=dict)
     final_labs_by_1545: bool = False
     final_year_from_ten: bool = False

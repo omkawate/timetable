@@ -42,14 +42,14 @@ def room_options(record, index):
 
     alternatives=[];rejected=[]
     size=next(b.strength for b in config.batches if b.id==entry['batch_id']) if entry.get('batch_id') else group.strength
-    if len(members)>1: size=sum(next(b.strength for b in config.batches if b.id==o.batch_id) for o in members)
+    if len(members)>1 and entry['kind']!='lecture': size=sum(next(b.strength for b in config.batches if b.id==o.batch_id) for o in members)
     expected=room_map[entry['room_id']].kind
     fixed=offering.tutorial_room_id if entry['kind']=='tutorial' else group.room_id if entry['kind']=='lecture' else (offering.project_room_id or offering.lab_room_id) if entry['kind']=='project' else offering.lab_room_id
     for room in config.rooms:
         if room.id==entry['room_id'] or room.kind!=expected:
             continue
         reasons=[]
-        if room.capacity<size: reasons.append(f'{room.capacity} seats; {size} are required')
+        if entry['kind']!='lecture' and room.capacity<size: reasons.append(f'{room.capacity} seats; {size} are required')
         if room.department_id not in (None,group.department_id): reasons.append('not eligible for this department')
         if room.eligible_years and (group.semester+1)//2 not in room.eligible_years: reasons.append('not eligible for this academic year')
         if fixed and room.id!=fixed: reasons.append('the assignment fixes another room; change academic data and regenerate first')
@@ -65,7 +65,7 @@ def room_options(record, index):
                 reasons.extend(audit['violations'])
             else:
                 alternatives.append({'room_id':room.id,'room':room.name,'capacity':room.capacity,
-                    'reason':f'Fits all {size} students, is eligible for the department/year, and is free for the complete session. Full timetable audit: zero hard conflicts.',
+                    'reason':f'Room is eligible for the department/year, and is free for the complete session. Full timetable audit: zero hard conflicts.',
                     'classroom_changes_after':audit['classroom_optimization']['classroom_changes'],
                     'early_classroom_changes_after':audit['classroom_optimization']['early_changes']})
         if reasons: rejected.append({'room_id':room.id,'room':room.name,'reasons':reasons})

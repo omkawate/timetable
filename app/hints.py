@@ -10,6 +10,7 @@ from pathlib import Path
 
 def fingerprint(config):
     data=config.model_dump()
+    if not config.settings.lecture_room_backup:data["settings"].pop("lecture_room_backup",None)
     if not config.settings.lecture_rooms_by_year:data["settings"].pop("lecture_rooms_by_year",None)
     if not config.settings.final_labs_by_1545:data["settings"].pop("final_labs_by_1545",None)
     if not config.settings.final_year_from_ten:data["settings"].pop("final_year_from_ten",None)
@@ -40,6 +41,7 @@ def reference_entries(config):
 
 def preference_fingerprint(config):
     data=config.model_dump()
+    if not config.settings.lecture_room_backup:data["settings"].pop("lecture_room_backup",None)
     if not config.settings.lecture_rooms_by_year:data["settings"].pop("lecture_rooms_by_year",None)
     if not config.settings.final_labs_by_1545:data["settings"].pop("final_labs_by_1545",None)
     if not config.settings.final_year_from_ten:data["settings"].pop("final_year_from_ten",None)
