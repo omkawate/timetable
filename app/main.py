@@ -66,7 +66,7 @@ class GenerateRequest(BaseModel):
     classroom_run_length: int | None = Field(default=None, ge=2, le=3, strict=True)
 
     final_year_from_ten: bool = True
-    final_labs_by_1545: bool = True
+    final_labs_by_1545: bool = False
     start_time: Literal['09:00','10:00'] | None = None
     # Accept old clients without allowing them to bypass room eligibility.
     flexible_practicals: bool = False
@@ -218,7 +218,7 @@ def scheduling_policy(config):
     settings = config.settings.model_copy(update={
         'year_hours': True,
         'flexible_year_hours': False,
-        'final_labs_by_1545': True,
+        'final_labs_by_1545': False,
         'lab_availability_allowance_minutes': 45,
     })
     settings.combined_elective_students=combined_enrollment(config)
