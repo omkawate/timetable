@@ -98,20 +98,23 @@ setupPage=function(){
  return pageHeading('YOUR ACADEMIC FOUNDATION','Academic setup','Extend the curriculum while keeping saved timetable versions intact.',`<div class="button-row"><a class="button" href="/api/config.xlsx">${icon('download')} Excel backup</a><a class="button" href="/api/config.json">Full backup</a></div>`)+
  `<div class="tabs" role="tablist" aria-label="Academic data">${academicKeys.map(key=>`<button role="tab" aria-selected="${state.tab===key}" data-action="tab" data-tab="${key}" class="${state.tab===key?'active':''}">${categories[key]}<span class="tab-count">${filteredRecords(key).length}</span></button>`).join('')}</div>
  <div class="table-title-row"><div><h2 class="section-heading">${categories[state.tab]}</h2><p class="inline-help" style="margin:8px 0 0">${helpers[state.tab]}</p></div>${btn('Add '+singular[state.tab],'add','plus','primary')}</div>
- <section class="panel"><div class="toolbar"><span class="save-note">Saved to SQLite · ${state.department?esc(departmentOf(state.department)?.name):'All departments'}</span><div class="spacer"></div><button class="button small danger" data-action="reset-data">Delete all data</button>${btn('Check requirements','validate','shield','small')}<div class="field search"><label for="table-search">Search ${categories[state.tab].toLowerCase()}</label><input id="table-search" type="search" placeholder="Search…" value="${esc(state.search)}"></div></div>${state.tab==="offerings"?assignmentFilters():""}<div class="table-scroll" id="setup-table">${setupTable()}</div></section><div id="validation-result"></div>`;
+ <section class="panel"><div class="toolbar"><span class="save-note">Saved to SQLite · ${state.department?esc(departmentOf(state.department)?.name):'All departments'}</span><div class="spacer"></div><button class="button small danger" data-action="reset-data">Delete all data</button>${btn('Check requirements','validate','shield','small')}<div class="field search"><label for="table-search">Search ${categories[state.tab].toLowerCase()}</label><input id="table-search" type="search" placeholder="Search…" value="${esc(state.search)}"></div></div>${["offerings","subjects"].includes(state.tab)?assignmentFilters():""}<div class="table-scroll" id="setup-table">${setupTable()}</div></section><div id="validation-result"></div>`;
 };
 function assignmentFilters(){
+ const subjects=state.tab==="subjects";
+ const filters=subjects?state.subjectFilters:state.assignmentFilters;
  const fields=[
  ['year','Year',[['1','First'],['2','Second'],['3','Third'],['4','Final']]],
  ['kind','Session type',[['lectures','Theory'],['labs','Lab'],['batchLab','Batch lab'],['tutorials','Tutorial / remedial'],['projects','Project']]],
+ ...(subjects?[['course','Course type',[...new Set(state.config.subjects.map(s=>s.course_type))].sort().map(t=>[t,t])]]:[]),
  ['faculty','Faculty',state.config.teachers.map(t=>[t.id,t.name])],
  ['batch','Batch',state.config.batches.map(b=>[b.id,groupName(maps().groups[b.group_id])+' · '+b.name])]
  ];
- return '<div class="toolbar">'+fields.map(([key,label,choices])=>`<label>${label}<select data-assignment-filter="${key}">${optionsHTML([['','All'],...choices],state.assignmentFilters?.[key]||'')}</select></label>`).join('')+'</div>';
+ return '<div class="toolbar">'+fields.map(([key,label,choices])=>`<label>${label}<select data-assignment-filter="${key}">${optionsHTML([['','All'],...choices],filters?.[key]||'')}</select></label>`).join('')+'</div>';
 }
 document.addEventListener('change',event=>{
  const key=event.target.dataset.assignmentFilter;
- if(key){state.assignmentFilters={...state.assignmentFilters,[key]:event.target.value};document.getElementById('setup-table').innerHTML=setupTable();}
+ if(key){const field=state.tab==='subjects'?'subjectFilters':'assignmentFilters';state[field]={...state[field],[key]:event.target.value};document.getElementById('setup-table').innerHTML=setupTable();}
 });
 function filteredRecords(key){
  const c=state.config,groupIds=new Set(scopedGroups().map(g=>g.id));
@@ -121,6 +124,14 @@ setupTable=function(){
  const m=maps();const headers={offerings:['Subject / division','Teacher','Lectures','Labs','Tutorials','Projects','Laboratory',''],teachers:['Teacher','Daily / weekly cap','Availability','Lab eligible',''],subjects:['Subject','Year / semester','Type / default hours','Elective set',''],groups:['Division','Students','Classroom','Lab batches',''],rooms:['Room','Type / seats','Department','Eligible years',''],departments:['Department','Code','Divisions',''],batches:['Batch','Division','Students',''],elective_sets:['Elective set','Year / semester','Subjects','Scheduling rule','']};
  const rows=[];
  for(const item of filteredRecords(state.tab)){
+  if(state.tab==='subjects'){
+   const f=state.subjectFilters||{};
+   if(f.year && Math.ceil(item.semester/2)!==Number(f.year))continue;
+   if(f.course && item.course_type!==f.course)continue;
+   if((f.faculty||f.batch||f.kind) && !state.config.offerings.some(o=>
+    o.subject_id===item.id && (!f.faculty||o.teacher_id===f.faculty) &&
+    (!f.batch||o.batch_id===f.batch) && (!f.kind||(f.kind==='batchLab'?o.labs&&o.batch_id:o[f.kind]))))continue;
+  }
   if(state.tab==='offerings'){
    const f=state.assignmentFilters||{};
    if(f.year && Math.ceil(m.groups[item.group_id].semester/2)!==Number(f.year))continue;
