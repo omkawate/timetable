@@ -5,3 +5,8 @@ Extract into a new folder and keep the included data folder. Install 64-bit Pyth
 Choose a division or semester in Generate. Final-year A and B generate together. With the included academic data, the full department can use exceptions to the preferred year timings. See README.md for the timing rules and capacity details. Historical exports and saved timetables use the earlier rules.
 
 The latest saved plan schedules all eight divisions. Final-year A and B labs finish by 15:45. The matching PDF and Excel files are in verified_exports.
+
+Lecture room allotment for the current academic configuration:
+Second year: 705, 709, 303. Third and fourth year share 801, 803, 809.
+Room 809 is configured for 70 seats to match 801; confirm its actual capacity in Rooms & labs.
+Previously saved versions and their exports retain their original rooms. Generate all divisions together to apply the new allotment.

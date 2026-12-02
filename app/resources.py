@@ -47,7 +47,8 @@ def eligible_rooms(config, offering, kind):
     expected = next(r.kind for r in config.rooms if r.id==offering.project_room_id) if kind == 'project' and offering.project_room_id else 'classroom' if kind in ('lecture','tutorial') else offering.lab_room_type if kind == 'lab' else 'lab'
     teacher=next((t for t in config.teachers if t.id==offering.teacher_id),None)
     required=teacher.preferred_lab_ids if teacher and expected=='lab' and kind in ('lab','project') and teacher.lab_preference_mode=='required' else []
-    return [room for room in config.rooms if room.kind == expected and (not required or room.id in required) and (not fixed or room.id == fixed)
+    allotted=config.settings.lecture_rooms_by_year.get(str((group.semester+1)//2)) if kind=="lecture" else None
+    return [room for room in config.rooms if (allotted is None or room.id in allotted) and room.kind == expected and (not required or room.id in required) and (not fixed or room.id == fixed)
             and room.capacity >= size and room.department_id in (None, group.department_id)
             and (not room.eligible_years or (group.semester+1)//2 in room.eligible_years)]
 
