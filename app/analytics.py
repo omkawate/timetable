@@ -93,7 +93,7 @@ def analyze(record):
     for t in config.teachers:
         daily=[len(slots['teacher',t.id,d]) for d in range(len(settings.days))]
         hours=teacher_load[t.id]*settings.period_minutes/60
-        if hours>t.max_hours or max(daily,default=0)>t.max_daily_slots:
+        if settings.enforce_faculty_caps and (hours>t.max_hours or max(daily,default=0)>t.max_daily_slots):
             violations.append(f'{t.name}: daily or weekly limit exceeded.')
         by_kind={kind:len({(e['day'],p) for e in entries if e['teacher_id']==t.id and e['kind']==kind for p in range(e['slot'],e['slot']+e['duration'])})*settings.period_minutes/60 for kind in ('lecture','lab','tutorial','project')}
         teacher_rows.append({**{kind+'_hours':value for kind,value in by_kind.items()},'id':t.id,'name':t.name,'hours':hours,'weekly_limit':t.max_hours,'daily':daily,'daily_limit':t.max_daily_slots})

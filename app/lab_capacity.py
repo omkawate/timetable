@@ -113,7 +113,7 @@ def faculty_conflicts(config):
                 if slot >= end:
                     count += 1
                     end = slot + duration
-            capacity += min(count, teachers[teacher].max_daily_slots // duration)
+            capacity += min(count, teachers[teacher].max_daily_slots // duration) if config.settings.enforce_faculty_caps else count
         if capacity < required:
             yield (f'{teachers[teacher].name} has {required} assigned practicals, '
                    f'but at most {capacity} fit the available faculty and room times.')

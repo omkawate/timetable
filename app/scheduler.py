@@ -79,8 +79,8 @@ def preflight(config: Configuration):
                     'Extend teacher availability, change the session duration in College timings, or reassign the session. Breaks cannot be crossed.'))
     for teacher in config.teachers:
         slots = teacher_slots[teacher.id]
-        available = sum(min(teacher.max_daily_slots, len(faculty_available_slots(config,teacher,day))) for day in range(len(settings.days)))
-        if slots*hour > teacher.max_hours:
+        available = sum(min(teacher.max_daily_slots if settings.enforce_faculty_caps else len(periods), len(faculty_available_slots(config,teacher,day))) for day in range(len(settings.days)))
+        if settings.enforce_faculty_caps and slots*hour > teacher.max_hours:
             problems.append(issue('TEACHER_LOAD',f'{teacher.name} has {slots*hour:g} assigned hours, above the {teacher.max_hours}-hour weekly limit.',
                 f'Reassign at least {slots*hour-teacher.max_hours:g} hours to another teacher, reduce requirements, or raise the limit if policy permits.'))
         if teacher.lecture_start and teacher.lecture_preference_mode=='required':
@@ -88,8 +88,8 @@ def preflight(config: Configuration):
             if lecture_demand[teacher.id]>lecture_available:
                 problems.append(issue('LECTURE_WINDOW_CAPACITY',f'{teacher.name} needs {lecture_demand[teacher.id]} lecture periods but the required window allows {lecture_available}.','Widen the required lecture window or choose Preferred to allow alternatives.'))
         if slots > available:
-            problems.append(issue('TEACHER_AVAILABILITY',f'{teacher.name} needs {slots} periods but availability and the daily cap allow only {available} periods per week.',
-                                  'Extend availability, adjust the daily cap, or reassign subjects.'))
+            problems.append(issue('TEACHER_AVAILABILITY',f'{teacher.name} needs {slots} periods but available teaching windows allow only {available} periods per week.',
+                                  'Extend availability or reassign subjects.'))
     for group in config.groups:
         year_slots=sum(year_available(settings,group,*periods[p]) for day in range(len(settings.days)) for p in settings.available(day))
         for unit in student_units(config,group):
@@ -320,7 +320,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
         for day in range(len(days)):
             for slot in range(len(periods)):
                 model.Add(sum(coverage['elective',(department,semester),day,slot]) <= 1).OnlyEnforceIf(separate)
-    for teacher in selected.teachers:
+    for teacher in selected.teachers if settings.enforce_faculty_caps else []:
         for day in range(len(days)):
             model.Add(sum(sum(coverage['teacher',teacher.id,day,p]) for p in range(len(periods))) <= teacher.max_daily_slots)
 

@@ -117,7 +117,8 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False, seed_en
     for items in by_elective.values():model.AddNoOverlap([t['interval'] for t in items])
     for tid,items in by_teacher.items():
         model.AddNoOverlap([t['interval'] for t in items])
-        for d in range(days):model.Add(sum(t['duration']*t['on'][d] for t in items)<=teachers[tid].max_daily_slots)
+        if config.settings.enforce_faculty_caps:
+            for d in range(days):model.Add(sum(t['duration']*t['on'][d] for t in items)<=teachers[tid].max_daily_slots)
     # Concurrent A+B elective alternatives retain their existing synchronized policy.
     alternatives=defaultdict(dict)
     for t in tasks:

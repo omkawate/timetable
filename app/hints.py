@@ -67,3 +67,28 @@ def preference_seed(config):
         if t and e['kind']=='lecture' and t.lecture_start and not (periods[e['slot']][0]>=t.lecture_start and periods[e['slot']+e['duration']-1][1]<=t.lecture_end):return None
     from .preferences import assign_rooms
     return assign_rooms(config,entries)
+
+
+def same_teaching_data(current, previous):
+    """A room-only repair may reuse times only for unchanged teaching records."""
+    def academic(config):
+        data=config.model_dump()
+        data.pop('settings',None)
+        data.pop('rooms',None)
+        for teacher in data['teachers']:
+            for key in ('max_hours','max_daily_slots','auto_workload'):
+                teacher.pop(key,None)
+        return data
+    return academic(current)==academic(previous)
+
+
+def repair_previous_rooms(config, records):
+    """Repair a matching saved plan; the scheduler still audits all constraints."""
+    from .domain import Configuration
+    from .preferences import assign_rooms
+    for record in records:
+        if record['result']['status']!='feasible':continue
+        previous=Configuration(**record['config'])
+        if same_teaching_data(config,previous):
+            return assign_rooms(config,record['result']['entries'],force=True)
+    return None

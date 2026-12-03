@@ -11,10 +11,10 @@ async function loadFacultyDetails(){
     esc(d.subject)+' · '+esc(d.code),d.scope.map(esc).join(' + '),esc(d.kind),
     d.count+' × '+d.minutes+' min',hours(d.hours)]))):'No teaching sessions in this source.';
    const edit=id?'':`<button class="button small" data-action="edit-faculty" data-id="${esc(t.id)}">Edit preferences</button>`;
-   return cells([esc(t.name),...['lecture','lab','tutorial','project'].map(k=>hours(t.hours[k])),hours(t.total),t.limit,
+   return cells([esc(t.name),...['lecture','lab','tutorial','project'].map(k=>hours(t.hours[k])),hours(t.total),
     `<details><summary>Show calculation</summary>${detail}<strong>Total: ${hours(t.total)} h/week</strong></details>`+edit]);
   });
-  node.innerHTML='<p>'+esc(report.scope)+'</p>'+table(['Faculty','Lectures (h)','Labs (h)','Tutorials (h)','Projects (h)',id?'Scheduled h/week':'Assigned h/week','Weekly limit (h)','Calculation'],rows);
+  node.innerHTML='<p>'+esc(report.scope)+'</p>'+table(['Faculty','Lectures (h)','Labs (h)','Tutorials (h)','Projects (h)',id?'Scheduled h/week':'Assigned h/week','Calculation'],rows);
  }catch(e){if(node.isConnected)node.textContent=e.message;}
 }
 const renderBeforePreferences=render;

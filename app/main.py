@@ -217,6 +217,7 @@ def scheduling_policy(config):
     """Apply operational rules to a copy; imported academic records stay intact."""
     settings = config.settings.model_copy(update={
         'year_hours': True,
+        'enforce_faculty_caps': False,
         'flexible_year_hours': False,
         'final_labs_by_1545': False,
         'lab_availability_allowance_minutes': 45,
@@ -326,6 +327,10 @@ def generate_timetable(payload: GenerateRequest):
         if not prepared:
             from .hints import preference_seed
             prepared=preference_seed(config)
+            compatible_seed=bool(prepared)
+        if not prepared:
+            from .hints import repair_previous_rooms
+            prepared=repair_previous_rooms(config,(storage.get_generation(g['id']) for g in storage.generations() if g['status']=='feasible'))
             compatible_seed=bool(prepared)
         started=time.monotonic()
         locked=base['result']['entries'] if base else []

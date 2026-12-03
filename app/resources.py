@@ -124,7 +124,7 @@ def effective_limits(config):
     import math
     config=config.model_copy(deep=True);loads={r['id']:r for r in faculty_workload(config)}
     for t in config.teachers:
-        if t.auto_workload:
+        if t.auto_workload and config.settings.enforce_faculty_caps:
             t.max_hours=min(60,max(1,math.ceil(loads[t.id]['total'])))
             t.max_daily_slots=max([1]+[len(faculty_available_slots(config,t,d)) for d in range(len(config.settings.days))])
     return config
