@@ -41,6 +41,10 @@ def initialize():
             revision INTEGER NOT NULL DEFAULT 0
         );
         ''')
+        if 'academic_term' not in {r[1] for r in db.execute('PRAGMA table_info(generations)')}:
+            db.execute("ALTER TABLE generations ADD COLUMN academic_term TEXT NOT NULL DEFAULT '2026–2027 · Odd'")
+    from .terms import initialize as initialize_terms
+    initialize_terms()
 
 def get_config():
     from .domain import Configuration
@@ -61,6 +65,8 @@ def save_config(config, expected_revision):
         current = row['revision'] if row else 0
         if current != expected_revision:
             raise RevisionConflict('Academic data changed in another window. Reload before saving.')
+        from .terms import sync_shared
+        sync_shared(db, config)
         db.execute('''INSERT INTO configuration(id,body,revision) VALUES(1,?,?)
             ON CONFLICT(id) DO UPDATE SET body=excluded.body, revision=excluded.revision,
             updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')''', (json.dumps(config), current+1))
@@ -68,8 +74,8 @@ def save_config(config, expected_revision):
 
 def save_generation(name, revision, config, result):
     with connect() as db:
-        cursor = db.execute('INSERT INTO generations(name,config_revision,config,result) VALUES(?,?,?,?)',
-                            (name, revision, json.dumps(config), json.dumps(result)))
+        cursor = db.execute('INSERT INTO generations(name,config_revision,config,result,academic_term) VALUES(?,?,?,?,?)',
+                            (name, revision, json.dumps(config), json.dumps(result), db.execute("SELECT name FROM active_term WHERE id=1").fetchone()[0]))
         return cursor.lastrowid
 
 def get_generation(identifier):
@@ -92,7 +98,7 @@ def generations():
             json_extract(result,'$.summary.teaching_hours') AS teaching_hours,
             COALESCE(json_extract(config,'$.settings.spread_lectures'),0) AS spread_lectures,
             COALESCE(json_extract(config,'$.settings.classroom_run_length'),1) AS classroom_run_length
-            FROM generations ORDER BY id DESC LIMIT 100''').fetchall()
+            FROM generations WHERE academic_term=(SELECT name FROM active_term WHERE id=1) ORDER BY id DESC LIMIT 100''').fetchall()
         output=[{**dict(row),'workflow':_workflow(db,row['id'])} for row in rows]
     return output
 
@@ -151,8 +157,8 @@ def save_manual_version(source, expected_revision, name, result):
             raise RevisionConflict('This timetable changed in another window. Reload before saving your edit.')
         if workflow['locked'] or workflow['state']!='draft':
             raise RevisionConflict('Manual editing requires an unlocked Draft timetable.')
-        cursor=db.execute('INSERT INTO generations(name,config_revision,config,result) VALUES(?,?,?,?)',
-                          (name,source['config_revision'],json.dumps(source['config']),json.dumps(result)))
+        cursor=db.execute('INSERT INTO generations(name,config_revision,config,result,academic_term) VALUES(?,?,?,?,?)',
+                          (name,source['config_revision'],json.dumps(source['config']),json.dumps(result),source['academic_term']))
         workflow['revision']+=1
         _write_workflow(db,source['id'],workflow)
         return cursor.lastrowid
@@ -166,16 +172,21 @@ def reset_academic_data(expected_revision,delete_history=False):
         db.execute('BEGIN IMMEDIATE')
         row=db.execute('SELECT * FROM configuration WHERE id=1').fetchone()
         if not row or row['revision']!=expected_revision:raise RevisionConflict('Data changed. Reload before clearing.')
-        backup={'configuration':json.loads(row['body']),'revision':row['revision'],
+        backup={'academic_terms':[dict(x) for x in db.execute('SELECT * FROM academic_terms')],
+                'active_term':db.execute('SELECT name FROM active_term WHERE id=1').fetchone()[0],
+                'configuration':json.loads(row['body']),'revision':row['revision'],
                 'generations':[dict(x) for x in db.execute('SELECT * FROM generations')],
                 'generation_workflow':[dict(x) for x in db.execute('SELECT * FROM generation_workflow')]}
         directory=Path(os.environ.get('UNISCHED_DB',str(DEFAULT_DB))).parent/'backups';directory.mkdir(exist_ok=True)
         path=directory/('before-reset-'+datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')+'-'+uuid4().hex[:8]+'.json')
         path.write_text(json.dumps(backup),encoding='utf-8')
         empty=Configuration(settings=backup['configuration']['settings']).model_dump()
-        empty['settings']['lecture_rooms_by_year']={}
+        from .terms import SHARED
+        for key in SHARED:
+            empty[key]=backup['configuration'][key]
         empty['settings']['scenario_note']=''  # A new semester no longer uses the old demonstration data.
         db.execute('UPDATE configuration SET body=?,revision=revision+1 WHERE id=1',(json.dumps(empty),))
         if delete_history:
-            db.execute('DELETE FROM generation_workflow');db.execute('DELETE FROM generations')
+            db.execute('DELETE FROM generation_workflow WHERE generation_id IN (SELECT id FROM generations WHERE academic_term=(SELECT name FROM active_term WHERE id=1))')
+            db.execute('DELETE FROM generations WHERE academic_term=(SELECT name FROM active_term WHERE id=1)')
     return {'revision':expected_revision+1,'configuration':empty,'backup':path.name}

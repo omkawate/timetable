@@ -56,7 +56,7 @@ def test_reset_revision_confirmation_and_backup(monkeypatch,tmp_path):
         assert client.post('/api/reset-academic-data',json={'revision':1,'confirmation':'wrong'}).status_code==422
         assert client.post('/api/reset-academic-data',json={'revision':0,'confirmation':'DELETE ALL DATA'}).status_code==409
         response=client.post('/api/reset-academic-data',json={'revision':1,'confirmation':'DELETE ALL DATA'});assert response.status_code==200
-        result=response.json();assert not result['configuration']['teachers'] and not result['configuration']['offerings']
+        result=response.json();assert result['configuration']['teachers']==c.model_dump()['teachers'] and not result['configuration']['offerings']
         assert result['configuration']['settings']['scenario_note']==''
         backup=json.loads((tmp_path/'backups'/result['backup']).read_text());assert backup['configuration']['teachers'][0]['name']=='Faculty'
         assert client.get('/api/config').json()['revision']==2

@@ -555,3 +555,27 @@ def generation_availability(identifier: int, day: int = Query(ge=0,le=6), slot: 
         return free_resources(generation_detail(identifier),day,slot,duration)
     except ValueError as exc:
         raise HTTPException(422,str(exc)) from exc
+
+class TermRequest(BaseModel):
+    year: str = Field(pattern=r'^20\d{2}–20\d{2}$')
+    season: Literal['Odd','Even']
+    revision: int
+
+@app.get('/api/academic-terms')
+def academic_terms():
+    from .terms import listing
+    return listing()
+
+@app.post('/api/academic-terms/switch')
+def switch_academic_term(payload: TermRequest):
+    from .terms import switch
+    if not generation_lock.acquire(blocking=False):
+        raise HTTPException(409,'Wait for timetable generation to finish.')
+    try:
+        return switch(payload.year,payload.season,payload.revision)
+    except storage.RevisionConflict as exc:
+        raise HTTPException(409,str(exc))
+    except ValueError as exc:
+        raise HTTPException(422,str(exc))
+    finally:
+        generation_lock.release()
