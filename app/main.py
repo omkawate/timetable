@@ -131,6 +131,8 @@ def configuration():
     return storage.get_config()
 
 def combined_enrollment(config):
+    if config.settings.combined_electives is not None:
+        return {b.id+"/"+o.subject_id:o.students for b in config.settings.combined_electives for o in b.options}
     if config.settings.combined_elective_students:
         return config.settings.combined_elective_students
     # Compatibility with the bundled curriculum, whose older database predates
@@ -287,10 +289,13 @@ def generate_timetable(payload: GenerateRequest):
             if not set(payload.group_ids) <= {g.id for g in groups}:
                 raise HTTPException(422,'Selected divisions must belong to the chosen department and semester.')
             groups = [g for g in groups if g.id in payload.group_ids]
-        from .resources import group_options
-        departments={g.department_id for g in groups if group_options(config,g)}
-        if departments:
-            groups=list({g.id:g for g in groups+[g for g in config.groups if g.department_id in departments and g.semester==7 and g.division.upper() in ('A','B')]}.values())
+        from .combined import blocks
+        selected_ids={g.id for g in groups}
+        while True:
+            expanded=selected_ids|{gid for block in blocks(config) if selected_ids.intersection(block.group_ids) for gid in block.group_ids}
+            if expanded==selected_ids:break
+            selected_ids=expanded
+        groups=[g for g in config.groups if g.id in selected_ids]
         if not groups:
             raise HTTPException(422,'Choose at least one division with academic data.')
         def compatible(record):
@@ -584,3 +589,24 @@ def switch_academic_term(payload: TermRequest):
         raise HTTPException(422,str(exc))
     finally:
         generation_lock.release()
+
+class TermManageRequest(TermRequest):
+    name: str=Field(min_length=1,max_length=80)
+    delete: bool=False
+
+@app.post('/api/academic-terms/manage')
+def manage_academic_term(payload: TermManageRequest):
+    from .terms import manage
+    if not generation_lock.acquire(blocking=False):raise HTTPException(409,'Wait for timetable generation to finish.')
+    try:
+        return manage(payload.name,payload.year,payload.season,payload.revision,payload.delete)
+    except storage.RevisionConflict as exc:raise HTTPException(409,str(exc))
+    except ValueError as exc:raise HTTPException(422,str(exc))
+    finally:generation_lock.release()
+
+@app.get('/api/combined-electives')
+def combined_elective_list():
+    from .combined import blocks
+    config=Configuration(**storage.get_config()['configuration'])
+    config.settings.combined_elective_students=combined_enrollment(config)
+    return [b.model_dump() for b in blocks(config)]

@@ -4,46 +4,47 @@ from .resources import elective_code, booking_key, student_units, affected_units
 
 
 def elective_problems(config):
+    from .combined import blocks
     problems=[]
-    buckets=defaultdict(list)
-    for o in config.offerings:
-        if elective_code(config,o):
-            g=next(g for g in config.groups if g.id==o.group_id)
-            buckets[g.department_id,g.semester].append(o)
-    for key,items in buckets.items():
-        groups=[g for g in config.groups if (g.department_id,g.semester)==key and g.division.upper() in ('A','B')]
-        if len(groups)!=2: problems.append('Combined IS/STQA requires both final-year A and B in this scope.')
-        sizes=config.settings.combined_elective_students
-        if any(type(n)!=int or n<=0 for n in sizes.values()) or sum(sizes.values())!=sum(g.strength for g in groups):
-            problems.append('Combined option enrollment must be positive and total the A+B student count.')
-        counts=set()
-        for code in sizes:
-            members=[o for o in items if elective_code(config,o)==code]
-            if len(members)!=2 or len({o.group_id for o in members})!=2:
-                problems.append(f'{code}: both divisions need a lecture assignment.')
-            if len({(o.teacher_id,o.lectures) for o in members})!=1 or any(o.labs or o.tutorials or o.projects or not o.lectures for o in members):
-                problems.append(f'{code}: combined assignments must have the same teacher and lecture count, with no practical components.')
+    for block in blocks(config):
+        groups=[g for g in config.groups if g.id in block.group_ids]
+        if len(groups)!=len(block.group_ids):
+            problems.append(block.name+': select every participating division.')
+        if sum(o.students for o in block.options)!=sum(g.strength for g in groups):
+            problems.append(block.name+': option enrollment must total the selected student count.')
+        counts=set();teachers=[]
+        for option in block.options:
+            subject=next(s for s in config.subjects if s.id==option.subject_id)
+            members=[o for o in config.offerings if o.subject_id==option.subject_id and o.group_id in block.group_ids]
+            if len(members)!=len(block.group_ids) or {o.group_id for o in members}!=set(block.group_ids):
+                problems.append(subject.code+': each selected division needs exactly one lecture assignment.')
+            if len({(o.teacher_id,o.lectures) for o in members})!=1 or any(o.batch_id or o.labs or o.tutorials or o.projects or not o.lectures for o in members):
+                problems.append(subject.code+': combined assignments need the same teacher and lecture count, whole divisions, and no practical components.')
             counts.update(o.lectures for o in members)
-        if len(counts)!=1: problems.append('Combined options must have matching weekly session counts.')
+            if members:teachers.append(members[0].teacher_id)
+        if len(counts)!=1:problems.append(block.name+': options need matching weekly lecture counts.')
+        if len(set(teachers))!=len(teachers):problems.append(block.name+': simultaneous options need different teachers.')
     return problems
 
 
 def audit_electives(config,entries):
+    from .combined import blocks
     errors=elective_problems(config)
-    placements=defaultdict(list);families=defaultdict(dict)
     scheduled={e['group_id'] for e in entries}
-    for o in config.offerings:
-        if o.group_id not in scheduled or not elective_code(config,o): continue
-        key=booking_key(config,o,'lecture')
-        times=sorted((e['day'],e['slot'],e['duration'],e['room_id']) for e in entries if e['offering_id']==o.id and e['kind']=='lecture')
-        placements[key].append(times)
-        families[key[1:3]][key[3]]=times
-    for key,copies in placements.items():
-        if len(copies)!=2 or any(c!=copies[0] for c in copies[1:]):
-            errors.append(f'{key[3]}: combined A+B copies must share every time and room.')
-    for options in families.values():
-        times=[[(d,s,n) for d,s,n,r in p] for p in options.values()]
-        if any(t!=times[0] for t in times[1:]): errors.append('IS and STQA must run at the same times.')
+    for block in blocks(config):
+        if not scheduled.intersection(block.group_ids):continue
+        if not set(block.group_ids)<=scheduled:
+            errors.append(block.name+': all participating divisions must be scheduled together.')
+        alternatives=[]
+        for option in block.options:
+            copies=[]
+            for o in config.offerings:
+                if o.group_id not in block.group_ids or o.subject_id!=option.subject_id:continue
+                copies.append(sorted((e['day'],e['slot'],e['duration'],e['room_id']) for e in entries if e['offering_id']==o.id and e['kind']=='lecture'))
+            if len(copies)!=len(block.group_ids) or any(c!=copies[0] for c in copies[1:]):
+                errors.append(block.name+': combined copies must share every time and room.')
+            if copies:alternatives.append([(d,s,n) for d,s,n,r in copies[0]])
+        if any(t!=alternatives[0] for t in alternatives[1:]):errors.append(block.name+': options must run at the same times.')
     return errors
 
 

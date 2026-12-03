@@ -25,6 +25,7 @@ def test_conflicting_shifts_and_reusable_draft():
     early = assignments[0]
     late = next(o for o in assignments if o.teacher_id != early.teacher_id)
     c.offerings = [early, late]
+    c.settings.combined_electives = []  # This fixture isolates two lab assignments.
     teachers = {t.id:t for t in c.teachers}
     teachers[early.teacher_id].arrival, teachers[early.teacher_id].departure = '09:00', '16:45'
     teachers[late.teacher_id].arrival, teachers[late.teacher_id].departure = '09:45', '17:45'

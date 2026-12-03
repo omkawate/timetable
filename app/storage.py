@@ -184,6 +184,8 @@ def reset_academic_data(expected_revision,delete_history=False):
         from .terms import SHARED
         for key in SHARED:
             empty[key]=backup['configuration'][key]
+        empty['settings']['combined_electives']=[]
+        empty['settings']['combined_elective_students']={}
         empty['settings']['scenario_note']=''  # A new semester no longer uses the old demonstration data.
         db.execute('UPDATE configuration SET body=?,revision=revision+1 WHERE id=1',(json.dumps(empty),))
         if delete_history:

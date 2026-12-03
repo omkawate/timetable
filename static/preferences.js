@@ -36,14 +36,15 @@ render=function(){
  bar.className='toolbar';main.prepend(bar);
  api('/api/academic-terms').then(data=>{
   if(!bar.isConnected)return;
-  bar.innerHTML='<strong>Academic term: '+esc(data.active)+'</strong><button class="button" id="choose-term">Switch / add term</button>';
+  bar.innerHTML='<strong>Academic term: '+esc(data.active)+'</strong><button class="button" id="choose-term">Switch / add term</button><button class="button" id="combined-electives">Combined electives</button>';
+  bar.querySelector('#combined-electives').onclick=()=>openCombinedElectives();
   bar.querySelector('button').onclick=()=>{
    openModal('Academic year and semester','Faculty, divisions, batches and rooms are shared. Subjects and assignments belong to each term.',
     '<form id="modal-form"><div class="modal-body">'+
     selectField('saved_term','Saved academic year / semester',[...data.names.map(name=>[name,name]),['new','Add a new term']],data.active)+
     inputField('year','Academic year',data.active.split(' · ')[0],'text','required placeholder="2026–2027"')+
     selectField('season','Semester',[['Odd','Odd'],['Even','Even']],data.active.split(' · ')[1])+
-    '</div><div class="form-error" id="form-error"></div><button class="button primary" type="submit">Open term</button></form>',async form=>{
+    '<p>Open term switches to or creates the year/semester entered above. Save changes renames the selected saved term.</p></div><div class="form-error" id="form-error"></div><div class="form-actions"><button class="button" type="button" id="rename-term">Save changes to selected term</button><button class="button danger" type="button" id="delete-term">Delete selected term</button><button class="button primary" type="submit">Open term</button></div></form>',async form=>{
      await api('/api/academic-terms/switch',jsonOptions('POST',{year:form.elements.year.value.trim().replace('-', '–'),season:form.elements.season.value,revision:state.revision}));
      location.reload();
     });
@@ -54,8 +55,17 @@ render=function(){
     const [year,season]=selected.split(' · ');
     form.elements.year.value=year;form.elements.season.value=season;
    };
-   form.elements.year.oninput=()=>{form.elements.saved_term.value='new';};
-   form.elements.season.onchange=()=>{form.elements.saved_term.value='new';};
+   const manageTerm=async(remove)=>{
+    const name=form.elements.saved_term.value;
+    if(name==='new'){document.getElementById('form-error').textContent='Select a saved term first.';return;}
+    if(remove&&!confirm('Delete '+name+' and its subjects, assignments and combined electives? Shared resources are retained.'))return;
+    try{
+     await api('/api/academic-terms/manage',jsonOptions('POST',{name,year:form.elements.year.value.trim().replace('-', '–'),season:form.elements.season.value,revision:state.revision,delete:remove}));
+     location.reload();
+    }catch(e){document.getElementById('form-error').textContent=e.message;}
+   };
+   document.getElementById('rename-term').onclick=()=>manageTerm(false);
+   document.getElementById('delete-term').onclick=()=>manageTerm(true);
   };
  }).catch(e=>bar.textContent=e.message);
 };

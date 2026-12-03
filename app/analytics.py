@@ -119,7 +119,7 @@ def analyze(record):
                 if holes:
                     violations.append(f'Division {group.division}, {settings.days[day]}: {holes} internal gaps.')
                 student_rows.append({'group_id':group.id,'division':group.division,'department':m['departments'][group.department_id].code,
-                    'semester':group.semester,'batch':m['batches'][unit.split('::')[0]].name+(' / '+unit.split('::')[1] if '::' in unit else '') if unit.split('::')[0] in m['batches'] else 'Whole / remaining division',
+                    'semester':group.semester,'batch':m['batches'][unit.split('::')[0]].name+(' / '+' / '.join(m['subjects'][code.split('/')[-1]].code if code.split('/')[-1] in m['subjects'] else code for code in unit.split('::')[1].split('||')) if '::' in unit else '') if unit.split('::')[0] in m['batches'] else 'Whole / remaining division',
                     'day':settings.days[day],'periods':len(used),'start':periods[min(used)][0],
                     'end':periods[max(used)][1],'gaps':holes,'idle_minutes':holes*settings.period_minutes})
     room_quality=classroom_metrics(config,entries)

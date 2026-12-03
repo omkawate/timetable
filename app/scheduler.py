@@ -1,4 +1,5 @@
 """Constraint scheduling, real capacity checks, and explainable scoped generation."""
+from .combined import family as elective_family
 from .resources import year_available, teacher_available, faculty_available_slots
 import math
 import secrets
@@ -135,6 +136,8 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
     data['groups'] = [g for g in data['groups'] if g['id'] in active]
     data['batches'] = [b for b in data['batches'] if b['group_id'] in active]
     data['offerings'] = [o for o in data['offerings'] if o['group_id'] in active]
+    if data['settings']['combined_electives'] is not None:
+        data['settings']['combined_electives']=[b for b in data['settings']['combined_electives'] if set(b['group_ids']).intersection(active)]
     selected = Configuration(**data)
     scope = {'target_group_ids':sorted(targets), 'scheduled_group_ids':sorted(active),
              'remaining_group_ids':sorted(all_groups.keys()-active), 'locked_sessions':len(locked)}
@@ -161,7 +164,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
                     'Revalidated compatible saved placements and saved them as a new draft.' if reused else 'Placed every requested lecture, lab, and project in the selected plan without teacher, student, or room collisions.',
                     f'Kept student days consecutive within {settings.start}–{settings.end}, excluding breaks and blocked periods. '+('Every batch starts at college opening.' if settings.start_at_opening else 'Batches may arrive later; no internal gaps are allowed.'),
                     'Assigned rooms with matching department and year eligibility. Shared rooms are allocated dynamically when Auto is selected.',
-                    'Combined A+B IS/STQA options run simultaneously in separate classrooms on different days.' if settings.combined_elective_students else 'Reserved separate elective periods within each department and semester, including across divisions.',
+                    'Combined elective options run simultaneously in separate classrooms.' if settings.combined_elective_students else 'Reserved separate elective periods within each department and semester, including across divisions.',
                     'Respected teacher coming/leaving times, daily and weekly limits, and lab/project eligibility. Sessions never cross breaks.',
                     f'Preserved {len(locked)} sessions outside the selected divisions from the base timetable.' if locked else 'Created a fresh plan for the selected scope.',
                     'Spread each subject’s lectures across working days; subjects with up to one lecture per working day never repeat on the same day.' if settings.spread_lectures else 'Used the saved lecture-distribution policy.',
@@ -290,7 +293,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
         code=elective_code(selected,o)
         if code:
             g=groups[o.group_id]
-            representatives.setdefault((g.department_id,g.semester),{}).setdefault(code,o.id)
+            representatives.setdefault(elective_family(selected,o),{}).setdefault(code,o.id)
     for options in representatives.values():
         ids=list(options.values())
         for day in range(len(days)):

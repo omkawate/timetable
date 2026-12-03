@@ -1,4 +1,5 @@
 """Validated college calendar shared by the solver, screens, and exports."""
+from .combined import CombinedBlock
 import re
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -51,6 +52,7 @@ class Settings(BaseModel):
     start_at_opening: bool = True
     balanced_days: bool = False
     prefer_parallel_batches: bool = False
+    combined_electives: list[CombinedBlock] | None = None
     combined_elective_students: dict[str, int] = Field(default_factory=dict)
     spread_lectures: bool = True
     classroom_run_length: int = Field(default=1, ge=1, le=3, strict=True)

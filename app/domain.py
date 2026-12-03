@@ -165,6 +165,8 @@ class Configuration(BaseModel):
 
     @model_validator(mode='after')
     def references(self):
+        from .combined import validate_blocks
+        if self.settings.combined_electives is not None:validate_blocks(self)
         for field in ('teachers', 'subjects', 'rooms', 'groups', 'offerings', 'departments', 'batches', 'elective_sets'):
             items = getattr(self, field)
             if len({item.id for item in items}) != len(items):

@@ -1,8 +1,12 @@
 """Academic resource rules independent of the solver implementation."""
 def elective_code(config, offering):
-    subject = next(s for s in config.subjects if s.id == offering.subject_id)
-    group = next(g for g in config.groups if g.id == offering.group_id)
-    return subject.code if group.semester == 7 and group.division.upper() in ('A','B') and subject.code in config.settings.combined_elective_students else None
+    from .combined import option_info
+    info=option_info(config,offering)
+    if not info:return None
+    if config.settings.combined_electives is None:
+        return next(s.code for s in config.subjects if s.id==offering.subject_id)
+    return info[0].id+'/'+info[1].subject_id
+
 
 
 def group_options(config, group):
@@ -18,15 +22,20 @@ def student_units(config, group):
     units = [b.id for b in batches]
     if sum(b.strength for b in batches) < group.strength or not units:
         units.append('division:'+group.id)
-    options=group_options(config,group)
-    return [u+"::"+code for u in units for code in options] if options else units
+    from .combined import blocks
+    from itertools import product
+    families=[]
+    for block in blocks(config):
+        if group.id in block.group_ids:
+            families.append([next(s.code for s in config.subjects if s.id==o.subject_id) if config.settings.combined_electives is None else block.id+'/'+o.subject_id for o in block.options])
+    return [u+"::"+"||".join(codes) for u in units for codes in product(*families)] if families else units
 
 def affected_units(config, offering):
     group = next(g for g in config.groups if g.id == offering.group_id)
     units=student_units(config,group)
     if offering.batch_id: units=[u for u in units if u.split('::')[0]==offering.batch_id]
     code=elective_code(config,offering)
-    return [u for u in units if u.endswith('::'+code)] if code else units
+    return [u for u in units if code in u.split('::')[-1].split('||')] if code else units
 
 def session_specs(config, offering):
     return [('lecture', offering.lectures, config.settings.lecture_slots),
@@ -42,7 +51,9 @@ def eligible_rooms(config, offering, kind):
     if unreserved_project(offering,kind): return []
     size = next(b.strength for b in config.batches if b.id == offering.batch_id) if offering.batch_id else group.strength
     code=elective_code(config,offering) if kind=='lecture' else None
-    if code: size=config.settings.combined_elective_students[code]
+    if code:
+        from .combined import option_info
+        size=option_info(config,offering)[1].students
     fixed = offering.tutorial_room_id if kind == 'tutorial' else group.room_id if kind == 'lecture' else (offering.project_room_id or offering.lab_room_id) if kind == 'project' else offering.lab_room_id
     expected = next(r.kind for r in config.rooms if r.id==offering.project_room_id) if kind == 'project' and offering.project_room_id else 'classroom' if kind in ('lecture','tutorial') else offering.lab_room_type if kind == 'lab' else 'lab'
     teacher=next((t for t in config.teachers if t.id==offering.teacher_id),None)

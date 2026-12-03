@@ -4,6 +4,7 @@ Each actual session has one interval instead of a Boolean for every possible
 room/time. Student-day head/tail intervals enforce no internal gaps and the selected
 opening-time or flexible-arrival policy. The normal search handles heterogeneous/locked room configurations.
 """
+from .combined import family as elective_family
 from .resources import year_available, teacher_available, faculty_available_slots
 from collections import defaultdict
 import math
@@ -124,7 +125,7 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False, seed_en
     for t in tasks:
         o=t['members'][0];code=elective_code(config,o) if t['kind']=='lecture' else None
         if code:
-            group=groups[o.group_id];alternatives[group.department_id,group.semester].setdefault(code,[]).append(t)
+            group=groups[o.group_id];alternatives[elective_family(config,o)].setdefault(code,[]).append(t)
     for family in alternatives.values():
         series=list(family.values())
         for others in series[1:]:
