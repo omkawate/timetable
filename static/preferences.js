@@ -39,12 +39,23 @@ render=function(){
   bar.innerHTML='<strong>Academic term: '+esc(data.active)+'</strong><button class="button" id="choose-term">Switch / add term</button>';
   bar.querySelector('button').onclick=()=>{
    openModal('Academic year and semester','Faculty, divisions, batches and rooms are shared. Subjects and assignments belong to each term.',
-    '<form id="modal-form"><div class="modal-body">'+inputField('year','Academic year',data.active.split(' · ')[0],'text','required placeholder="2026–2027"')+
+    '<form id="modal-form"><div class="modal-body">'+
+    selectField('saved_term','Saved academic year / semester',[...data.names.map(name=>[name,name]),['new','Add a new term']],data.active)+
+    inputField('year','Academic year',data.active.split(' · ')[0],'text','required placeholder="2026–2027"')+
     selectField('season','Semester',[['Odd','Odd'],['Even','Even']],data.active.split(' · ')[1])+
-    '<p>Saved terms: '+data.names.map(esc).join(', ')+'</p></div><div class="form-error" id="form-error"></div><button class="button primary" type="submit">Open term</button></form>',async form=>{
+    '</div><div class="form-error" id="form-error"></div><button class="button primary" type="submit">Open term</button></form>',async form=>{
      await api('/api/academic-terms/switch',jsonOptions('POST',{year:form.elements.year.value.trim().replace('-', '–'),season:form.elements.season.value,revision:state.revision}));
      location.reload();
     });
+   const form=document.getElementById('modal-form');
+   form.elements.saved_term.onchange=()=>{
+    const selected=form.elements.saved_term.value;
+    if(selected==='new'){form.elements.year.focus();return;}
+    const [year,season]=selected.split(' · ');
+    form.elements.year.value=year;form.elements.season.value=season;
+   };
+   form.elements.year.oninput=()=>{form.elements.saved_term.value='new';};
+   form.elements.season.onchange=()=>{form.elements.saved_term.value='new';};
   };
  }).catch(e=>bar.textContent=e.message);
 };
