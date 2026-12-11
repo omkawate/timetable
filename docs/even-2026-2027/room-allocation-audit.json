@@ -1,0 +1,90 @@
+{
+  "generation_id": 19,
+  "hard_conflicts": 0,
+  "sessions": 273,
+  "tutorials": [
+    {
+      "batch": "A2",
+      "day": "Wednesday",
+      "time": "12:00",
+      "room": "710",
+      "edge": "start"
+    },
+    {
+      "batch": "A1",
+      "day": "Friday",
+      "time": "09:00",
+      "room": "710",
+      "edge": "start"
+    },
+    {
+      "batch": "A3",
+      "day": "Friday",
+      "time": "15:45",
+      "room": "710",
+      "edge": "end"
+    },
+    {
+      "batch": "B3",
+      "day": "Tuesday",
+      "time": "10:00",
+      "room": "710",
+      "edge": "start"
+    },
+    {
+      "batch": "B1",
+      "day": "Wednesday",
+      "time": "10:00",
+      "room": "710",
+      "edge": "start"
+    },
+    {
+      "batch": "B2",
+      "day": "Wednesday",
+      "time": "15:45",
+      "room": "710",
+      "edge": "end"
+    },
+    {
+      "batch": "C1",
+      "day": "Tuesday",
+      "time": "15:45",
+      "room": "710",
+      "edge": "end"
+    },
+    {
+      "batch": "C3",
+      "day": "Wednesday",
+      "time": "09:00",
+      "room": "710",
+      "edge": "start"
+    },
+    {
+      "batch": "C2",
+      "day": "Thursday",
+      "time": "15:45",
+      "room": "710",
+      "edge": "end"
+    }
+  ],
+  "lecture_rooms_by_year": {
+    "2": [
+      "303",
+      "705",
+      "709"
+    ],
+    "3": [
+      "801",
+      "803",
+      "809"
+    ],
+    "4": [
+      "801",
+      "803",
+      "809"
+    ]
+  },
+  "lecture_room_backup": false,
+  "moved_lecture_sessions": 7,
+  "lab_tutorial_project_times_unchanged": true
+}

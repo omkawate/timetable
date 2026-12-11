@@ -56,3 +56,15 @@ The six laboratories are fully occupied across the available weekly lab periods.
 - `data/unisched.db`: application data, both academic terms, and saved timetables.
 
 No dummy faculty changes or test generations were saved in the delivered application database.
+
+## Confirmed room allocation
+
+The latest saved odd-semester reference (generation 17) was checked. Its tutorials use 710 at batch-day edges. The corrected even-semester timetable (generation 19) follows that same tutorial rule.
+
+The newer explicit classroom requirement overrides the odd timetable’s backup-room permission:
+
+- Second-year lectures: 705, 709, 303 only.
+- Third- and final-year lectures: 801, 803, 809 only.
+- Every Maths tutorial: 710 only, at the start or end of that batch’s day.
+
+Seven lecture sessions changed time to satisfy the strict classroom allocation. Lab, tutorial and project times were retained. All 273 sessions passed independent validation with zero conflicts. Repeat generation using the corrected saved plan took about 2 seconds in the test environment. The PDF, timetable workbook and academic-data workbook now contain this corrected version. Historical saved plans are retained for reference.
