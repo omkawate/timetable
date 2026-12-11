@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "generation_id": 18,
+  "entries": 273,
+  "counts": {
+    "lecture": 135,
+    "lab": 120,
+    "tutorial": 9,
+    "project": 9
+  },
+  "hard_conflicts": 0,
+  "later_sessions_by_division": {
+    "(4, 'A')": 6,
+    "(4, 'B')": 6,
+    "(4, 'C')": 2,
+    "(6, 'A')": 7,
+    "(6, 'B')": 4,
+    "(6, 'C')": 6
+  },
+  "faculty_timings_verified": true,
+  "all_assignment_counts_verified": true
+}

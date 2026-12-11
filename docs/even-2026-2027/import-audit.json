@@ -1,0 +1,13 @@
+{
+  "matched_assignments": 179,
+  "project_assignments": 5,
+  "subjects": 30,
+  "faculty": 29,
+  "sessions": 273,
+  "status": "PASS",
+  "internal_codes_for_unsupplied_codes": [
+    "PENDING-FL-S4",
+    "INNOVATION-S6",
+    "MAJOR-PROJECT-S8"
+  ]
+}
