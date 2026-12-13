@@ -136,3 +136,66 @@ def pdf(generation,view='group',target=None,batch=None):
         for block,h in zip(blocks,heights):y-=h;block.drawOn(canvas_,0,y)
         canvas_.restoreState();canvas_.showPage()
     canvas_.save();return out.getvalue()
+
+
+REPORT_NAMES = {
+    'group': 'All Divisions', 'teacher': 'All Prof', 'classroom': 'All Classrooms',
+    'lab': 'All Labs', 'workload': 'Faculty Workload', 'free': 'Free Slots and Faculty',
+}
+
+
+def workload_export(record, fmt):
+    from .domain import Configuration
+    from .workload import breakdown
+    faculty = breakdown(Configuration(**record['config']), record['result']['entries'])
+    title = f"Weekly teaching hours · Timetable {record['id']} · {record['name']}"
+    rows = [['Faculty', 'Lectures', 'Labs', 'Tutorials', 'Projects', 'Total hours']]
+    for person in faculty:
+        rows.append([person['name'], *[person['hours'][k] for k in
+                     ('lecture', 'lab', 'tutorial', 'project')], person['total']])
+    output = io.BytesIO()
+    if fmt == 'xlsx':
+        book = Workbook()
+        sheet = book.active
+        sheet.title = 'Faculty workload'
+        sheet.append([title])
+        sheet.merge_cells('A1:F1')
+        for row in rows:
+            sheet.append(row)
+        for cell in sheet[2]:
+            cell.font = Font(bold=True, color='FFFFFF')
+            cell.fill = PatternFill('solid', fgColor='253961')
+        for col in 'ABCDEF':
+            sheet.column_dimensions[col].width = 48 if col == 'A' else 16
+        sheet.freeze_panes = 'B3'
+        sheet.auto_filter.ref = f'A2:F{sheet.max_row}'
+        book.save(output)
+    else:
+        doc = SimpleDocTemplate(output, pagesize=A3)
+        table = Table(rows, repeatRows=1)
+        table.setStyle(TableStyle([
+            ('FONTNAME', (0,0), (-1,-1), 'TimetableSans'),
+            ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#253961')),
+            ('TEXTCOLOR', (0,0), (-1,0), colors.white),
+            ('ALIGN', (1,0), (-1,-1), 'RIGHT'),
+            ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.aliceblue]),
+        ]))
+        doc.build([Paragraph(escape(title), ParagraphStyle('title', fontName='TimetableSans-Bold',
+                   fontSize=14, leading=18, alignment=TA_CENTER)), Spacer(1,18), table])
+    return output.getvalue()
+
+
+def report_zip(record):
+    from zipfile import ZipFile, ZIP_DEFLATED
+    output = io.BytesIO()
+    with ZipFile(output, 'w', ZIP_DEFLATED) as archive:
+        for view, label in REPORT_NAMES.items():
+            if view in ('lab', 'classroom') and not any(
+                    room['kind'] == view for room in record['config']['rooms']):
+                continue
+            if view in ('teacher', 'workload') and not record['config']['teachers']:
+                continue
+            for fmt, render in [('pdf', pdf), ('xlsx', excel)]:
+                body = workload_export(record, fmt) if view == 'workload' else render(record, view)
+                archive.writestr(f"{label} - {record['id']}.{fmt}", body)
+    return output.getvalue()

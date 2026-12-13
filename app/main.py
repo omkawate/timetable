@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field, ValidationError, field_validator
 from . import storage
 from .domain import Configuration, COLLEGE, DAYS, PERIODS, parse_csv, configuration_csv
 from .scheduler import generate, preflight
-from .exports import pdf, excel
+from .exports import pdf, excel, REPORT_NAMES, workload_export, report_zip
 from .exchange import configuration_csv_v2, configuration_excel, parse_upload
 from .analytics import analyze
 from .demo import presentation_config, OFFICIAL_CSV
@@ -541,18 +541,25 @@ def timetable_layout(identifier: int, view: Literal['group','teacher','classroom
         raise HTTPException(422,str(exc)) from exc
 
 @app.get('/api/generations/{identifier}/export/{format}')
-def export_generation(identifier: int, format: Literal['pdf','xlsx'], view: Literal['group','teacher','classroom','lab','free']='group', target: str | None = Query(default=None, max_length=80), batch: str | None = Query(default=None,max_length=80)):
+def export_generation(identifier: int, format: Literal['pdf','xlsx','zip'], view: Literal['group','teacher','classroom','lab','free','workload']='group', target: str | None = Query(default=None, max_length=80), batch: str | None = Query(default=None,max_length=80)):
     record = generation_detail(identifier)
     if record['result']['status'] != 'feasible':
         raise HTTPException(409, 'Only a successfully generated timetable can be exported.')
     try:
-        body = pdf(record, view, target,batch) if format == 'pdf' else excel(record, view, target,batch)
+        if format == 'zip':
+            return Response(report_zip(record), media_type='application/zip', headers={
+                'Content-Disposition': f'attachment; filename="Timetable {identifier} - All Reports.zip"'})
+        if view == 'workload':
+            if target or batch:
+                raise ValueError('Workload covers the whole timetable.')
+            body = workload_export(record, format)
+        else:
+            body = pdf(record, view, target,batch) if format == 'pdf' else excel(record, view, target,batch)
     except ValueError as exc:
         raise HTTPException(404, str(exc)) from exc
     mime = 'application/pdf' if format == 'pdf' else 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     import re
-    label = {'group':'All Divisions', 'teacher':'All Prof', 'classroom':'All Classrooms',
-             'lab':'All Labs', 'free':'Free Slots and Faculty'}[view]
+    label = REPORT_NAMES[view]
     if target:
         data = record['config']
         key = {'group':'groups','teacher':'teachers','classroom':'rooms','lab':'rooms'}[view]
