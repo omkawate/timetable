@@ -13,7 +13,15 @@ from reportlab.lib.pagesizes import A3, landscape
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak
 from .domain import COLLEGE
-from .presentation import layouts,calendar_rows
+from .presentation import layouts, calendar_rows, availability_layouts
+
+
+def export_layouts(generation, view, target, batch):
+    if view == 'free':
+        if target or batch:
+            raise ValueError('Free slots cover the whole timetable.')
+        return availability_layouts(generation)
+    return layouts(generation, view, target, batch)
 
 FONT_DIR=Path(__file__).resolve().parent.parent/'static'/'fonts'
 pdfmetrics.registerFont(TTFont('TimetableSerif-Bold',str(FONT_DIR/'DejaVuSerif-Bold.ttf')))
@@ -39,8 +47,8 @@ def views(generation,view='group',target=None,batch=None):
 
 def excel(generation,view='group',target=None,batch=None):
     wb=Workbook();wb.remove(wb.active)
-    for index,layout in enumerate(layouts(generation,view,target,batch),1):
-        sheet=wb.create_sheet(f'{index} '+{'group':'Division','teacher':'Professor','classroom':'Classroom','lab':'Lab'}[view]);n=len(layout['columns'])+1
+    for index,layout in enumerate(export_layouts(generation,view,target,batch),1):
+        sheet=wb.create_sheet(layout['title'] if view=='free' else f'{index} '+{'group':'Division','teacher':'Professor','classroom':'Classroom','lab':'Lab'}[view]);n=len(layout['columns'])+1
         border=Border(**{side:Side(style='thin',color='000000') for side in ['top','bottom','left','right']})
         def put(row,col,text,rs=1,cs=1,bold=False,size=11):
             for r in range(row,row+rs):
@@ -80,7 +88,7 @@ def excel(generation,view='group',target=None,batch=None):
         for i,text in enumerate(layout['signatures']):put(end,bounds[i],'\n\n'+text,cs=bounds[i+1]-bounds[i],bold=True)
         sheet.row_dimensions[end].height=90
         sheet.column_dimensions['A'].width=9
-        for i,col in enumerate(layout['columns'],2):sheet.column_dimensions[get_column_letter(i)].width=10 if 'break' in col else 18
+        for i,col in enumerate(layout['columns'],2):sheet.column_dimensions[get_column_letter(i)].width=10 if 'break' in col else (24 if view=='free' else 18)
         sheet.freeze_panes='B8';sheet.sheet_view.showGridLines=False
         sheet.page_setup.orientation='landscape';sheet.page_setup.paperSize=sheet.PAPERSIZE_A3
         sheet.page_setup.fitToWidth=1;sheet.page_setup.fitToHeight=1
@@ -100,7 +108,7 @@ def pdf(generation,view='group',target=None,batch=None):
     legendstyle=ParagraphStyle('legend',fontName='TimetableSans',fontSize=9,leading=11)
     para=lambda text,style:Paragraph(escape(text).replace('\n','<br/>'),style)
     base=[('GRID',(0,0),(-1,-1),.6,colors.black),('VALIGN',(0,0),(-1,-1),'MIDDLE'),('TOPPADDING',(0,0),(-1,-1),3),('BOTTOMPADDING',(0,0),(-1,-1),3),('LEFTPADDING',(0,0),(-1,-1),3),('RIGHTPADDING',(0,0),(-1,-1),3)]
-    for layout in layouts(generation,view,target,batch):
+    for layout in export_layouts(generation,view,target,batch):
         blocks=[]
         headers=Table([[para(t,heading if i==0 else bold)] for i,t in enumerate(layout['headers'])],colWidths=[width]);headers.setStyle(TableStyle(base));blocks.append(headers)
         details=Table([[para(t,bold) for t in layout['details']]],colWidths=[width/len(layout['details'])]*len(layout['details']));details.setStyle(TableStyle(base));blocks.append(details)
@@ -121,7 +129,7 @@ def pdf(generation,view='group',target=None,batch=None):
         legendrows=[[legends[c][r] if r<len(legends[c]) else '' for c in range(4)] for r in range(max(map(len,legends)))]
         legend=Table(legendrows,colWidths=[width/4]*4)
         legend.setStyle(TableStyle([('BOX',(0,0),(-1,-1),.6,colors.black),('LINEAFTER',(0,0),(2,-1),.6,colors.black),('LINEBELOW',(0,0),(-1,0),.6,colors.black),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),1),('BOTTOMPADDING',(0,0),(-1,-1),1)]));blocks.append(legend)
-        signatures=Table([[para(t,bold) for t in layout['signatures']]],colWidths=[width/3]*3,rowHeights=[85]);signatures.setStyle(TableStyle(base+[('VALIGN',(0,0),(-1,-1),'BOTTOM'),('BOTTOMPADDING',(0,0),(-1,-1),9)]));blocks.append(signatures)
+        if view!='free':signatures=Table([[para(t,bold) for t in layout['signatures']]],colWidths=[width/3]*3,rowHeights=[85]);signatures.setStyle(TableStyle(base+[('VALIGN',(0,0),(-1,-1),'BOTTOM'),('BOTTOMPADDING',(0,0),(-1,-1),9)]));blocks.append(signatures)
         heights=[b.wrap(width,height)[1] for b in blocks];scale=min(1,height/sum(heights))
         canvas_.saveState();canvas_.translate((page_size[0]-width*scale)/2,page_size[1]-20);canvas_.scale(scale,scale)
         y=0

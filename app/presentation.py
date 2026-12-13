@@ -135,3 +135,52 @@ def layouts(generation, view='group', target=None, batch=None):
         output.append(dict(title=title,college=COLLEGE,columns=columns,cells=cells,row_count=row_index,days=day_rows,legends=legends,
                            headers=headers,details=details,signatures=['Prepared & Verified by\n\nTime Table Incharge'+(' ('+department['code']+')' if department else ''),'College Seal','Approved By\n\nHead of Department'],hours=sum(e['duration']*settings.period_minutes/60 for e in selected)))
     return output
+
+
+def availability_layouts(record):
+    from .resources import teacher_available, lecture_allowed
+    config = Configuration(**record['config'])
+    s = config.settings
+    columns = calendar_rows(s)
+    codes = aliases(record['config']['teachers'], True)
+    faculty = sorted((t for t in config.teachers if t.name != 'External Mechanical Department Faculty'), key=lambda t: codes[t.id])
+    busy = {(key, e[key], e['day'], p)
+            for e in record['result']['entries'] for key in ('teacher_id', 'room_id')
+            for p in range(e['slot'], e['slot'] + e['duration'])}
+    names = [f'{codes[t.id]} - {t.name}' for t in faculty]
+    legends = [dict(title='Faculty codes', items=names[i::4]) for i in range(4)]
+    def lines(items):
+        return '\n'.join(', '.join(items[i:i+3]) for i in range(0,len(items),3)) or 'None'
+
+    grids = [[], []]
+    for d, day in enumerate(s.days):
+        def cell(col, text, kind='availability'):
+            return dict(row=d+1, col=col, rowspan=1, colspan=1, text=text, kind=kind)
+        for grid in grids:
+            grid.append(cell(0, day[:3].upper(), 'day'))
+        for col, period in enumerate(columns, 1):
+            p = period.get('slot')
+            if p is None or p not in s.available(d):
+                for grid in grids:
+                    grid.append(cell(col, period.get('break', 'Blocked')))
+                continue
+            span = s.periods()[p]
+            free = [codes[t.id] for t in faculty if ('teacher_id', t.id, d, p) not in busy
+                    and teacher_available(config, t, 'lecture', *span)
+                    and lecture_allowed(t, 'lecture', *span)]
+            grids[0].append(cell(col, f'{len(free)} free\n' + lines(free)))
+            def rooms(kind):
+                return lines(sorted(r.name for r in config.rooms if r.kind == kind
+                                    and ('room_id', r.id, d, p) not in busy))
+            grids[1].append(cell(col, 'Classrooms\n'+rooms('classroom')+'\nLabs\n'+rooms('lab')))
+    scope = 'Only bookings in this saved timetable are counted.'
+    if record['result'].get('scope', {}).get('remaining_group_ids'):
+        scope = 'Partial timetable. Unscheduled divisions are excluded.'
+    return [dict(title=title, columns=columns, cells=grid, row_count=len(s.days)+1,
+                 headers=[COLLEGE, title.upper(), f"Timetable {record['id']} · {record['name']}", scope],
+                 details=[note], legends=legends if i == 0 else [
+                     dict(title=title, items=[note]) for title,note in [('Classrooms','Free for this period'),('Labs','Check consecutive slots'),('None','All rooms booked'),('Blocked','Unavailable')]],
+                 signatures=['','',''])
+            for i, (title, grid, note) in enumerate([
+                ('Free faculty', grids[0], 'Available for a full lecture period within recorded working hours.'),
+                ('Free rooms', grids[1], 'For a two-period lab, check the same room in both periods.')])]

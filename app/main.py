@@ -541,7 +541,7 @@ def timetable_layout(identifier: int, view: Literal['group','teacher','classroom
         raise HTTPException(422,str(exc)) from exc
 
 @app.get('/api/generations/{identifier}/export/{format}')
-def export_generation(identifier: int, format: Literal['pdf','xlsx'], view: Literal['group','teacher','classroom','lab']='group', target: str | None = Query(default=None, max_length=80), batch: str | None = Query(default=None,max_length=80)):
+def export_generation(identifier: int, format: Literal['pdf','xlsx'], view: Literal['group','teacher','classroom','lab','free']='group', target: str | None = Query(default=None, max_length=80), batch: str | None = Query(default=None,max_length=80)):
     record = generation_detail(identifier)
     if record['result']['status'] != 'feasible':
         raise HTTPException(409, 'Only a successfully generated timetable can be exported.')
@@ -550,7 +550,21 @@ def export_generation(identifier: int, format: Literal['pdf','xlsx'], view: Lite
     except ValueError as exc:
         raise HTTPException(404, str(exc)) from exc
     mime = 'application/pdf' if format == 'pdf' else 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    return Response(body, media_type=mime, headers={'Content-Disposition': f'attachment; filename="UniSched-{view}-{identifier}.{format}"'})
+    import re
+    label = {'group':'All Divisions', 'teacher':'All Prof', 'classroom':'All Classrooms',
+             'lab':'All Labs', 'free':'Free Slots and Faculty'}[view]
+    if target:
+        data = record['config']
+        key = {'group':'groups','teacher':'teachers','classroom':'rooms','lab':'rooms'}[view]
+        item = next(x for x in data[key] if x['id'] == target)
+        if view == 'group':
+            label = f"Sem {item['semester']} Division {item['division']}"
+            if batch:
+                label += ' ' + next(b['name'] for b in data['batches'] if b['id'] == batch)
+        else:
+            label = view.title() + ' ' + item['name']
+    label = re.sub(r'[^a-zA-Z0-9 ._-]+', '-', label).strip()
+    return Response(body, media_type=mime, headers={'Content-Disposition': f'attachment; filename="{label} - {identifier}.{format}"'})
 
 app.mount('/static', StaticFiles(directory=ROOT/'static'), name='static')
 
