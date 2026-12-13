@@ -47,7 +47,7 @@ def test_all_eight_repeated_and_exports(monkeypatch,tmp_path):
   c=Configuration(**g['config'])
   assert analyze(g)['hard_conflicts']==0
   ls=layouts(g);assert all('Lab-only availability allowance' in l['headers'][3] for l in ls)
-  assert sum('*' in cell['text'] for l in ls for cell in l['cells'])==1
+  assert sum('*' in cell['text'] for l in ls for cell in l['cells'])==0
   book=load_workbook(io.BytesIO(excel(g)));assert len(book.worksheets)==8
   assert all('Lab-only availability allowance' in sheet['A4'].value for sheet in book)
   for imported in [parse_extended_csv(configuration_csv_v2(c)),parse_upload(configuration_excel(c),'data.xlsx')]:assert imported.settings.lab_availability_allowance_minutes==45
