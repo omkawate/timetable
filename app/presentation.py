@@ -26,6 +26,12 @@ def aliases(records, teacher=False):
     return result
 
 
+def faculty_codes(generation):
+    codes = aliases(generation['config']['teachers'], True)
+    codes.update(generation['result'].get('faculty_code_overrides', {}))
+    return codes
+
+
 def layouts(generation, view='group', target=None, batch=None):
     config=Configuration(**generation['config'])
     data=config.model_dump()
@@ -58,7 +64,7 @@ def layouts(generation, view='group', target=None, batch=None):
                 identity=(booking_key(config,offerings[e['offering_id']],e['kind']),e['day'],e['slot'],e['duration'],e['room_id'])
                 if identity not in seen: unique.append(e);seen.add(identity)
             selected=unique
-        subject_codes=aliases(data['subjects']);teacher_codes=aliases(data['teachers'],True)
+        subject_codes=aliases(data['subjects']);teacher_codes=faculty_codes(generation)
         columns=calendar_rows(settings);slot_columns={r['slot']:i+1 for i,r in enumerate(columns) if 'slot' in r}
         cells=[];day_rows=[];row_index=1
         used_subjects=set();used_teachers=set();used_rooms=set()
@@ -142,7 +148,7 @@ def availability_layouts(record):
     config = Configuration(**record['config'])
     s = config.settings
     columns = calendar_rows(s)
-    codes = aliases(record['config']['teachers'], True)
+    codes = faculty_codes(record)
     faculty = sorted((t for t in config.teachers if t.name != 'External Mechanical Department Faculty'), key=lambda t: codes[t.id])
     busy = {(key, e[key], e['day'], p)
             for e in record['result']['entries'] for key in ('teacher_id', 'room_id')
