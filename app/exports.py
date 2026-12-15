@@ -153,6 +153,12 @@ def workload_export(record, fmt):
     for person in faculty:
         rows.append([person['name'], *[person['hours'][k] for k in
                      ('lecture', 'lab', 'tutorial', 'project')], person['total']])
+    detail_header = ['Faculty', 'Subject', 'Division and batch', 'Type', 'Sessions', 'Hours each', 'Weekly hours']
+    details = []
+    for person in faculty:
+        for item in person['details']:
+            details.append([person['name'], item['subject'], ', '.join(item['scope']),
+                            item['kind'].title(), item['count'], item['minutes']/60, item['hours']])
     output = io.BytesIO()
     if fmt == 'xlsx':
         book = Workbook()
@@ -169,6 +175,31 @@ def workload_export(record, fmt):
             sheet.column_dimensions[col].width = 48 if col == 'A' else 16
         sheet.freeze_panes = 'B3'
         sheet.auto_filter.ref = f'A2:F{sheet.max_row}'
+        sheet['A1'].font = Font(bold=True, color='253961')
+        detail = book.create_sheet('Teaching assignments')
+        detail.append([title])
+        detail.merge_cells('A1:G1')
+        detail['A1'].font = Font(bold=True, color='253961')
+        detail.append(detail_header)
+        for cell in detail[2]:
+            cell.font = Font(bold=True, color='FFFFFF')
+            cell.fill = PatternFill('solid', fgColor='253961')
+        for row in details:
+            detail.append(row)
+            for cell in detail[detail.max_row]:
+                if cell.data_type == 'f':
+                    cell.data_type = 's'
+                if cell.row % 2:
+                    cell.fill = PatternFill('solid', fgColor='EDF4FB')
+        for col, width in zip('ABCDEFG', [38, 56, 42, 16, 14, 16, 18]):
+            detail.column_dimensions[col].width = width
+        detail.freeze_panes = 'B3'
+        detail.auto_filter.ref = f'A2:G{detail.max_row}'
+        detail.sheet_properties.pageSetUpPr.fitToPage = True
+        detail.page_setup.orientation = 'landscape'
+        detail.page_setup.fitToWidth = 1
+        detail.page_setup.fitToHeight = 0
+        detail.print_title_rows = '1:2'
         book.save(output)
     else:
         doc = SimpleDocTemplate(output, pagesize=A3)
@@ -180,8 +211,38 @@ def workload_export(record, fmt):
             ('ALIGN', (1,0), (-1,-1), 'RIGHT'),
             ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.aliceblue]),
         ]))
-        doc.build([Paragraph(escape(title), ParagraphStyle('title', fontName='TimetableSans-Bold',
-                   fontSize=14, leading=18, alignment=TA_CENTER)), Spacer(1,18), table])
+        from reportlab.platypus import KeepTogether
+        heading = ParagraphStyle('heading', fontName='TimetableSans-Bold', fontSize=13, leading=18)
+        body = ParagraphStyle('body', fontName='TimetableSans', fontSize=9, leading=12)
+        story = [Paragraph(escape(title), heading), Spacer(1,18), table, Spacer(1,12),
+                 Paragraph('Weekly hours = sessions × hours per session. See the following pages for each teaching assignment.', body)]
+        if details:
+            story.append(PageBreak())
+        def assignment_header(canvas, doc):
+            canvas.setFont('TimetableSans-Bold', 11)
+            canvas.drawString(doc.leftMargin, A3[1]-48, f"Teaching assignments · Timetable {record['id']}")
+            canvas.drawRightString(A3[0]-doc.rightMargin, A3[1]-48, str(doc.page))
+        for person in faculty:
+            if not person['details']:
+                continue
+            data = [['Subject', 'Division and batch', 'Type', 'Sessions × hours', 'Hours']]
+            for item in person['details']:
+                data.append([Paragraph(escape(item['subject']), body),
+                             Paragraph(escape(', '.join(item['scope'])), body),
+                             item['kind'].title(), f"{item['count']} × {item['minutes']/60:g}",
+                             f"{item['hours']:g}"])
+            grid = Table(data, colWidths=[245, 185, 78, 105, 55], repeatRows=1)
+            grid.setStyle(TableStyle([
+                ('FONTNAME',(0,0),(-1,-1),'TimetableSans'),
+                ('FONTSIZE',(0,0),(-1,-1),9),
+                ('BACKGROUND',(0,0),(-1,0),colors.HexColor('#253961')),
+                ('TEXTCOLOR',(0,0),(-1,0),colors.white),
+                ('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.aliceblue,colors.white]),
+                ('ALIGN',(3,0),(-1,-1),'RIGHT'),
+                ('VALIGN',(0,0),(-1,-1),'MIDDLE')]))
+            story.append(KeepTogether([Paragraph(escape(person['name']) +
+                         f" · {person['total']:g} hours/week", heading), Spacer(1,5), grid, Spacer(1,16)]))
+        doc.build(story, onLaterPages=assignment_header)
     return output.getvalue()
 
 
