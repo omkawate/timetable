@@ -1,0 +1,2 @@
+semester,division,teacher_name,teacher_hours_per_week,teacher_arrival,teacher_departure,subject_name,subject_code,elective,classroom,lab_room,lectures_per_week,labs_per_week
+3,A,Demo Faculty,16,09:00,17:00,Sample Course,DEMO101,false,705,701,3,0

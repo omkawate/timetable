@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Import · SmartSched</title>
+<link rel="stylesheet" href="/static/style.css"><script defer src="/static/smart.js"></script>
+<style>
+body{background:#f5f6fc;color:#222944}header{background:white;border-bottom:1px solid #e3e5f1}
+.wrap{width:min(1250px,94%);margin:auto;padding:22px 0}.line{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.between{justify-content:space-between}a{color:#5146d9;text-decoration:none}header strong{font-size:21px}
+h1{font-size:32px;letter-spacing:-1px;margin:12px 0}p,details{font-size:14px;line-height:1.6;color:#555e79}
+.box{padding:22px;border:1px solid #e1e4f1;background:white;border-radius:16px;margin:18px 0}
+h2{font-size:18px;margin:0}small,label{font-size:13px}textarea,select,input{border:1px solid #d5daec;background:white;padding:10px;border-radius:8px;color:inherit}
+textarea{display:block;width:100%;margin:16px 0;min-height:190px;resize:vertical;line-height:1.6}
+#grid{overflow:auto;margin:16px 0}table{border-collapse:collapse;width:100%}th{text-align:left;font-size:12px;color:#555e79}
+td,th{padding:4px}td input{width:76px}td input[data-key=subject]{width:160px}td input[data-key=faculty]{width:110px}
+summary{cursor:pointer;color:#5146d9}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5fb;padding:14px}
+#message{white-space:pre-line;padding:12px 0;color:#4234aa;font-weight:600}#message.error{color:#a62e28}
+#badge{background:#eeebfd;padding:9px 14px;border-radius:20px;font-size:13px}
+button:disabled{opacity:.5;cursor:default}footer{font-size:13px;color:#68718c}ol{font-size:14px;line-height:1.8;max-height:230px;overflow:auto}
+</style></head>
+<body><header><div class="wrap line between"><a href="/#overview"><strong>SmartSched</strong></a><a href="/#setup">← Academic setup</a></div></header>
+<div class="wrap">
+<div class="line between"><h1>Smart Import</h1><span id="badge">Checking local Qwen…</span></div>
+<div class="line"><strong id="term"></strong><label>Department <select id="department"></select></label><a href="/#setup">Switch term</a></div>
+<section class="box"><div class="line between"><h2>1 &nbsp; Add academic data</h2><label>Read a file <input type="file" id="file" accept=".docx,.xlsx,.txt"></label></div>
+<p>Paste one division at a time. Review the active term above. Uploads and Qwen requests are processed on the computer running SmartSched.</p>
+<div class="line"><label>Read with <select id="mode"><option value="ai">Qwen2.5 1.5B · local</option><option value="rows">Structured rows · no AI</option></select></label><button class="button small" id="retry">Check model</button></div>
+<p id="setup" hidden>Run <b>Download Qwen.cmd</b> once with internet access, then check the model again. You can also select structured rows.</p>
+<textarea id="source" aria-label="Academic text" placeholder="Second Year – Division A&#10;Operating Systems (OS204) – RVB – 3 lectures per week&#10;Operating Systems Lab (OSL204) – A1 – KJ – 1 lab per week"></textarea>
+<details id="help"><summary>Structured rows and defaults</summary>
+<pre>Year | Division | Batch | Type | Subject | Code | Faculty | Sessions | Arrival | Departure
+SE | A | | lecture | Operating Systems | OS204 | RVB | 3
+SE | A | A1 | lab | Operating Systems Lab | OSL204 | KJ | 1
+SE | A | A1 | tutorial | Mathematics | MAT204 | AAD | 1
+TE | B | | project | Mini Project | MP306 | | 1
+|||timing|||RVB||09:45|17:45</pre>
+Copy only the data rows. Use pipes or tabs. Blank counts default to three weekly lectures or one session for other types. Enter a row per batch. Use existing faculty, divisions and batches. Enter the official code for any new subject. Review Word table text and Excel values after extraction.</details>
+<div class="line between"><button class="button primary" id="extract" disabled>Read with Qwen</button><small id="length">0 / 8,000 characters</small></div></section>
+<section class="box"><div class="line between"><h2 id="title">2 &nbsp; Review assignments</h2><button class="button" id="add">+ Add row</button></div>
+<p>Compare every row with the source. Qwen can omit or misread details. Missing batches are flagged for review. Timing changes apply across all terms. Existing assignments stay intact.</p>
+<div id="grid"></div><p id="warnings"></p><button class="button" id="validate" disabled>Validate rows</button>
+<div id="message" role="status"></div><ol id="changes"></ol>
+<div id="confirm" hidden><label><input type="checkbox" id="agree"> I checked the term, subjects, counts, faculty and shared timings.</label>
+<button id="save" class="button primary" disabled>Back up &amp; import</button></div></section>
+<footer>SmartSched · Designed &amp; Developed by Om Kawate</footer>
+</div></body></html>
