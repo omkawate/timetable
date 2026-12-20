@@ -5,7 +5,7 @@ from app import storage, terms
 
 @pytest.fixture
 def database(monkeypatch, tmp_path):
-    shutil.copyfile(Path(__file__).resolve().parents[1]/'data/unisched.db',tmp_path/'test.db')
+    shutil.copyfile(Path(__file__).with_name('original_unisched.db'),tmp_path/'test.db')
     monkeypatch.setenv('UNISCHED_DB',str(tmp_path/'test.db'))
     storage.initialize()
     return storage.get_config()

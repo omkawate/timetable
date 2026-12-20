@@ -22,7 +22,7 @@ from .analytics import analyze
 from .demo import presentation_config, OFFICIAL_CSV
 from .calendar import Settings
 from .editing import edit_result
-from . import assistant
+from . import assistant, chat_queries
 
 ROOT = Path(__file__).resolve().parent.parent
 generation_lock = Lock()
@@ -32,6 +32,8 @@ request_times = deque(maxlen=500)
 @asynccontextmanager
 async def lifespan(app):
     storage.initialize()
+    try:studio.snapshot(daily=True)
+    except (OSError,studio.sqlite3.Error) as exc:print("Startup backup failed",exc)
     if storage.get_config()['revision'] == 0:
         sample = presentation_config()
         try:
@@ -40,7 +42,11 @@ async def lifespan(app):
             pass
     yield
 
-app = FastAPI(title='UniSched API', version='2.0.0', lifespan=lifespan)
+app = FastAPI(title='SmartSched API', version='2.0.0', lifespan=lifespan)
+from . import studio
+app.include_router(studio.router)
+from .copilot_api import router as copilot_router
+app.include_router(copilot_router)
 
 @app.middleware('http')
 async def measure_requests(request, call_next):
@@ -61,12 +67,13 @@ class GenerateRequest(BaseModel):
     group_ids: list[str] | None = Field(default=None, max_length=30)
     base_generation_id: int | None = Field(default=None, ge=1)
     continue_latest: bool = True
-    balanced_days: bool = True
+    college_rules: bool = True
+    balanced_days: bool = False
     start_at_opening: bool = False
     classroom_run_length: int | None = Field(default=None, ge=2, le=3, strict=True)
 
     final_year_from_ten: bool = True
-    final_labs_by_1545: bool = False
+    final_labs_by_1545: bool = True
     start_time: Literal['09:00','10:00'] | None = None
     # Accept old clients without allowing them to bypass room eligibility.
     flexible_practicals: bool = False
@@ -78,11 +85,17 @@ class GenerateRequest(BaseModel):
             raise ValueError('Timetable names cannot contain control characters or line breaks.')
         return value
 
+class ChatTurn(BaseModel):
+    role: Literal['user','assistant']
+    content: str = Field(max_length=900)
+
 class AssistantRequest(BaseModel):
+    history: list[ChatTurn] = Field(default_factory=list,max_length=6)
     question: str = Field(min_length=1, max_length=1500)
     generation_id: int | None = Field(default=None, ge=1)
     entry_index: int | None = Field(default=None, ge=0)
-    mode: Literal['local','openai'] = 'local'
+    mode: Literal['local','qwen'] = 'local'
+    explain: bool = False
 
 @app.get('/api/assistant/status')
 def assistant_status():
@@ -94,26 +107,39 @@ def ask_assistant(payload: AssistantRequest):
         raise HTTPException(422,'Enter a timetable question.')
     if payload.entry_index is not None and payload.generation_id is None:
         raise HTTPException(422,'Select one timetable before selecting a session.')
-    if payload.generation_id is not None:
-        record=storage.get_generation(payload.generation_id)
-        if record is None: raise HTTPException(404,'Timetable not found.')
-        records=[record]
-    else:
-        records=[storage.get_generation(r['id']) for r in storage.generations()]
-    if not records:
-        raise HTTPException(422,'Generate or select a saved timetable first.')
     try:
-        answer,facts=assistant.local_advice(records,payload.question,payload.entry_index)
+        ids=chat_queries.resolve(payload.question,payload.generation_id)
     except ValueError as exc:
         raise HTTPException(422,str(exc)) from exc
-    response={'answer':answer,'local_answer':answer,'facts':facts,'mode':'local','online_error':None}
-    if payload.mode=='openai':
+    if not ids:
+        ids=[r['id'] for r in storage.generations() if r['status']=='feasible'][:1]
+    if not ids:
+        raise HTTPException(422,'Generate a timetable first.')
+    entry=payload.entry_index if ids==[payload.generation_id] else None
+    try:
+        answer,facts=chat_queries.checked_answer(ids,payload.question.strip(),entry,payload.history)
+    except ValueError as exc:
+        raise HTTPException(422,str(exc)) from exc
+    response={'versions':ids,'answer':answer,'local_answer':answer,'facts':facts,'mode':'local','online_error':None}
+    if payload.mode=='qwen' and (not facts.get('direct_check') or payload.explain):
         try:
-            response['answer']=assistant.explain_with_openai(payload.question,facts)
-            response['mode']='openai'
+            response['answer']=assistant.explain_with_qwen(facts.get('resolved_question',payload.question),answer,[turn.model_dump() for turn in payload.history] if ids==[payload.generation_id] else [])
+            response['mode']='qwen'
         except ValueError as exc:
             response['online_error']=str(exc)
     return response
+
+@app.post('/api/assistant/interpret')
+def interpret_request(payload: AssistantRequest):
+    from .chat_tools import interpret
+    if not payload.generation_id or not payload.question.strip():
+        raise HTTPException(422,'Choose a timetable and ask a question.')
+    return interpret(payload.generation_id,payload.question,payload.history)
+
+@app.get('/favicon.ico',include_in_schema=False)
+def favicon():
+    return FileResponse(ROOT/'static'/'favicon.svg',media_type='image/svg+xml')
+
 
 @app.get('/api/health')
 def health():
@@ -228,6 +254,16 @@ def scheduling_policy(config):
     return config.model_copy(update={'settings': settings})
 
 
+def default_plan(config):
+    from .college import prepare
+    config = prepare(scheduling_policy(config))
+    config.settings.final_year_from_ten = True
+    config.settings.final_labs_by_1545 = True
+    config.settings.start_at_opening = False
+    config.settings.balanced_days = False
+    return config
+
+
 @app.post('/api/import/preview')
 async def import_preview(file: UploadFile = File(...)):
     try:
@@ -237,12 +273,12 @@ async def import_preview(file: UploadFile = File(...)):
     finally:
         await file.close()
     return {'configuration': config.model_dump(), 'counts': {k: len(v) for k,v in config.model_dump().items() if isinstance(v,list)},
-            'issues': preflight(scheduling_policy(config))}
+            'issues': preflight(default_plan(config))}
 
 @app.get('/api/validate')
 def validate_configuration():
     config = Configuration(**storage.get_config()['configuration'])
-    return {'issues': preflight(scheduling_policy(config))}
+    return {'issues': preflight(default_plan(config))}
 
 @app.post('/api/calendar/preview')
 def preview_calendar(settings: Settings):
@@ -282,6 +318,9 @@ def generate_timetable(payload: GenerateRequest):
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         from .resources import effective_limits
+        if payload.college_rules:
+            from .college import prepare
+            config=prepare(config)
         config=effective_limits(config)
         groups = [g for g in config.groups if (not payload.department_id or g.department_id == payload.department_id)
                   and (not payload.semester or g.semester == payload.semester)]
@@ -300,7 +339,7 @@ def generate_timetable(payload: GenerateRequest):
             raise HTTPException(422,'Choose at least one division with academic data.')
         def compatible(record):
             saved_settings=Settings(**record['config']['settings']).model_dump()
-            saved_settings['flexible_year_hours']=False
+            if not payload.college_rules: saved_settings['flexible_year_hours']=False
             return saved_settings==config.settings.model_dump()
 
         base = None
@@ -333,16 +372,30 @@ def generate_timetable(payload: GenerateRequest):
             from .hints import preference_seed
             prepared=preference_seed(config)
             compatible_seed=bool(prepared)
-        if not prepared:
+        if not prepared and not payload.college_rules:
             from .hints import repair_previous_rooms
             prepared=repair_previous_rooms(config,(storage.get_generation(g['id']) for g in storage.generations() if g['status']=='feasible'))
             compatible_seed=bool(prepared)
+        # Use previous placements only after the solver audits all current assignments.
+        if payload.college_rules and not compatible_seed:
+            for candidate in storage.generations():
+                if candidate['status'] != 'feasible':
+                    continue
+                saved=storage.get_generation(candidate['id'])
+                if target_ids <= {e['group_id'] for e in saved['result']['entries']} and saved['config']['settings']['days']==config.settings.days and saved['config']['settings']['start']==config.settings.start:
+                    from .college import placement_hint
+                    prepared=placement_hint(config,saved)
+                    if not prepared:
+                        continue
+                    seed=saved
+                    compatible_seed=True
+                    break
         started=time.monotonic()
         locked=base['result']['entries'] if base else []
-        strict_budget=min(15, payload.time_limit*0.4)
+        strict_budget=payload.time_limit if payload.college_rules else min(15, payload.time_limit*0.4)
         result=generate(config, strict_budget, sorted(target_ids), locked,
                         initial_entries=prepared, reuse_requested=compatible_seed)
-        if result['status']!='feasible':
+        if not payload.college_rules and result['status']!='feasible':
             config.settings.flexible_year_hours=True
             if not prepared:
                 for candidate in storage.generations():
@@ -358,7 +411,8 @@ def generate_timetable(payload: GenerateRequest):
         result['elapsed_seconds']=round(time.monotonic()-started,3)
         if result['status'] == 'feasible':
             from .preferences import assign_rooms,report
-            result['entries']=assign_rooms(config,result['entries'],[e for e in base['result']['entries'] if e['group_id'] not in target_ids] if base else [])
+            if not (payload.college_rules and result['summary'].get('reused_placements')):
+                result['entries']=assign_rooms(config,result['entries'],[e for e in base['result']['entries'] if e['group_id'] not in target_ids] if base else [])
             result['preferences']=report(config,result['entries'])
             from .resources import lab_allowance_sessions
             result['lab_availability_exceptions']=lab_allowance_sessions(config,result['entries'])
@@ -372,7 +426,7 @@ def generate_timetable(payload: GenerateRequest):
         result['scope']['verified_reference_hint']=bool(prepared and prepared==reference_entries(config))
         result['scope']['seed_generation_id']=seed['id'] if seed else None
         result['scope']['base_generation_id'] = base['id'] if base else None
-        result['scheduling_options'] = {'start': config.settings.start,
+        result['scheduling_options'] = {'college_rules':payload.college_rules,'start': config.settings.start,
             'practical_hours': config.settings.lab_slots*config.settings.period_minutes/60,
             'source_practical_hours': current['configuration']['settings']['lab_slots']*current['configuration']['settings']['period_minutes']/60,
             'classroom_minimum': config.settings.classroom_run_length,
@@ -631,3 +685,6 @@ def combined_elective_list():
     config=Configuration(**storage.get_config()['configuration'])
     config.settings.combined_elective_students=combined_enrollment(config)
     return [b.model_dump() for b in blocks(config)]
+
+from .smart_import import router as smart_import_router
+app.include_router(smart_import_router)

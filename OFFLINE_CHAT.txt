@@ -1,0 +1,57 @@
+SmartSched portable for Windows
+
+Exit SmartSched including its server window. Extract this archive inside the
+folder containing SmartSched.exe. Merge app and static and replace matching
+files. Restart SmartSched and press Ctrl+F5. No database or model is included.
+
+Try these in AI chat
+
+Which labs are out of faculty timing in all versions?
+Compare versions 35 and 36
+Who is free Monday at 11 AM in v32?
+Show faculty workload in v32
+What if RVB changes arrival to 10:30 in v36?
+Suggest changes to eliminate late labs in v32
+
+A single version stays active for follow-ups. A comparison leaves the earlier
+single version active. Use saved version IDs across terms. Each plan is
+independent. Availability is based on the saved timetable and working hours.
+Workload is calculated from sessions. An arrival preview checks existing
+assignments while keeping departure fixed.
+
+Search suggestions are read-only. The solver can rotate labs among existing
+same-batch periods of equal duration and change eligible rooms. Faculty,
+lectures, projects and student attendance periods stay fixed. A failed search
+does not rule out a broader reschedule. Review all moves together before
+using the manual editor and validating a new draft.
+
+The local classifier trains in memory from built-in examples on first use.
+No chat or college data is used for training. Qwen is optional for explanations.
+Use the existing Download Qwen.cmd if needed. No Ollama setup is required.
+
+Fast chat update
+
+The offline classifier uses 252 labeled examples. Ordinary questions get
+verified results first. In Automatic mode, begin with Explain or Why for a
+short optional Qwen explanation. Longer reports above 8,000 characters use
+local checks only. You can keep asking while an explanation is pending.
+Responses are cached in memory against the saved snapshot contents.
+Try "Show RVB schedule" followed by "What about PMN?" or ask for
+"Which tutorials use room 710 in version 36?".
+
+Conversation memory
+
+Use the same browser profile and local address after restarting SmartSched.
+The last 20 exchanges are saved in this browser. Long reports are shortened
+in saved previews. Use Clear conversation when sharing a computer.
+The active question carries over between versions. Try these one at a time.
+
+Use v36. Who is free on Monday at 10 to 11?
+On same v31 also tell
+What about Tuesday?
+11 to 1
+Only rooms
+
+Each query checks the selected timetable again. Start a new topic by typing
+a complete question. Memory of arbitrary conversations is limited. Session
+indices are specific to a saved timetable and are not copied across versions.

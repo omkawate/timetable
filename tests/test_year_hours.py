@@ -9,7 +9,7 @@ from app.resources import teacher_available, year_available, preference_cost
 
 
 def configuration():
-    source = Path(__file__).resolve().parents[1] / 'data/unisched.db'
+    source = Path(__file__).resolve().parents[1] / 'data/backups/before-eight-division-demo.db'
     with sqlite3.connect(f'file:{source}?immutable=1', uri=True) as db:
         config = Configuration(**json.loads(db.execute('SELECT body FROM configuration').fetchone()[0]))
     config.settings.lab_availability_allowance_minutes = 0

@@ -2,7 +2,7 @@ from types import SimpleNamespace as N
 from app.balance import audit_balance
 
 def config():
-    return N(settings=N(balanced_days=True,days=['Mon','Tue','Wed','Thu','Fri'],combined_elective_students={}),
+    return N(settings=N(balanced_days=True,days=['Mon','Tue','Wed','Thu','Fri'],combined_elective_students={},combined_electives=[],college_rules=False),
         subjects=[N(id='s',code='TEST')],groups=[N(id='g',strength=20,semester=3)],batches=[N(id='a1',group_id='g',strength=20)],
         offerings=[N(id='o',subject_id='s',group_id='g',batch_id='a1',labs=5)])
 

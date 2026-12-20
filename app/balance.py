@@ -3,7 +3,7 @@ import math
 from .resources import affected_units, student_units
 
 def audit_balance(config,entries):
-    if not config.settings.balanced_days: return []
+    if not (config.settings.balanced_days or getattr(config.settings, "college_rules", False)): return []
     errors=[];days=config.settings.days
     scheduled={e['group_id'] for e in entries}
     for group in config.groups:
@@ -11,7 +11,7 @@ def audit_balance(config,entries):
         ge=[e for e in entries if e['group_id']==group.id]
         for d in range(len(days)):
             daily=[e for e in ge if e['day']==d]
-            if any(e['kind']=='lab' for e in daily) and not any(e['kind']=='lecture' for e in daily):
+            if config.settings.balanced_days and any(e['kind']=='lab' for e in daily) and not any(e['kind']=='lecture' for e in daily):
                 errors.append(f'{group.id}, {days[d]}: practical day needs a lecture.')
         for unit in student_units(config,group):
             ids={o.id for o in config.offerings if unit in affected_units(config,o)}
@@ -19,7 +19,7 @@ def audit_balance(config,entries):
             for d in range(len(days)):
                 daily=[e for e in ge if e['day']==d and e['offering_id'] in ids]
                 count=sum(e['kind']=='lab' for e in daily)
-                if count>math.ceil(total/len(days)) or (total>=len(days) and not count):
+                if config.settings.balanced_days and (count>math.ceil(total/len(days)) or (total>=len(days) and not count)):
                     errors.append(f'{unit}, {days[d]}: practical sessions are not spread across the week.')
                 used={q for e in daily for q in range(e['slot'],e['slot']+e['duration'])}
                 for e in daily:

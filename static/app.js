@@ -71,7 +71,7 @@ function render(){
  document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.page===state.page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  $('#schedule-count').textContent=state.history.filter(h=>h.status==='feasible').length;
  $('#main').innerHTML=({overview:overviewPage,timetables:timetablePage,setup:setupPage,import:importPage})[state.page]();
- document.title=`${{overview:'Overview',timetables:'Timetables',setup:'Academic setup',import:'Import data'}[state.page]} · UniSched`;
+ document.title=`${{overview:'Overview',timetables:'Timetables',setup:'Academic setup',import:'Import data'}[state.page]} · SmartSched`;
  hydrateIcons();
 }
 

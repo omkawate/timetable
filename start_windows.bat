@@ -31,20 +31,23 @@ if errorlevel 1 (
     exit /b 1
 )
 
+.venv\Scripts\python.exe -c "import fastapi, uvicorn, multipart, ortools, openpyxl, reportlab, app.main" >nul 2>&1
+if not errorlevel 1 goto launch
 .venv\Scripts\python.exe -m pip install --upgrade pip
 if errorlevel 1 goto failed
 .venv\Scripts\python.exe -m pip install -r requirements.lock
 if errorlevel 1 goto failed
 
 echo.
+:launch
 echo Open http://127.0.0.1:8000 in your browser after the server starts.
-echo Keep this window open. Press Ctrl+C to stop UniSched.
+echo Keep this window open. Press Ctrl+C to stop SmartSched.
 .venv\Scripts\python.exe run.py
 if errorlevel 1 goto failed
 exit /b 0
 
 :failed
 echo.
-echo UniSched could not start. Read the error above and share it for troubleshooting.
+echo SmartSched could not start. Read the error above and share it for troubleshooting.
 pause
 exit /b 1

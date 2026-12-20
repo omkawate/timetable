@@ -59,7 +59,14 @@ action=async function(name,node){
  if(name==='create-three-batches'){const group=state.config.groups.find(g=>g.id===node.dataset.id);if(group.strength<3)throw Error('At least three students are needed for three batches.');const next=structuredClone(state.config);for(let i=1;i<=3;i++)next.batches.push({id:'batch_'+crypto.randomUUID(),group_id:group.id,name:group.division+i,strength:Math.floor(group.strength/3)+(i<=group.strength%3?1:0)});await saveConfig(next);render();toast('Three batches created. Add separate lab assignments with teachers and rooms for each batch.');return;}
  if(name==='delete-timetable'){await deleteTimetableModal(Number(node.dataset.id));return;}
  if(name==='manual-edit'||name==='manual-edit-all'){manualEditor(name==='manual-edit-all');return;}
- if(name.startsWith('workflow-')){const g=state.generation;node.disabled=true;try{state.generation=await api(`/api/generations/${g.id}/workflow`,jsonOptions('PATCH',{revision:g.workflow.revision,action:name.slice(9)}));state.history=await api('/api/generations');render();toast('Timetable status saved.');}finally{node.disabled=false;}return;}
+ if(name.startsWith('workflow-')){const g=state.generation;node.disabled=true;try{
+ if(name==='workflow-approve'){
+  const a=await api('/api/studio/audit/'+g.id);
+  const summary=[`Version #${g.id} · Audit score ${a.score}/100`,`Hard conflicts ${a.hard} · Student gaps ${a.gaps}`,`Faculty clashes ${a.faculty} · Classroom clashes ${a.classrooms} · Lab room clashes ${a.labs}`,`Tutorials ${a.tutorials} · Subject hours ${a.completion}%`,`Timing exceptions ${a.late} · ${a.minutes} minutes outside hours`,...a.issues.slice(0,3),...a.exceptions.slice(0,4)].join('\n');
+  if(a.hard){alert(summary+'\nApproval blocked.');return;}
+  if(!confirm(summary+'\n\nApprove this timetable?'))return;
+ }
+ state.generation=await api(`/api/generations/${g.id}/workflow`,jsonOptions('PATCH',{revision:g.workflow.revision,action:name.slice(9)}));state.history=await api('/api/generations');render();toast('Timetable status saved.');}finally{node.disabled=false;}return;}
  return actionBeforeEditing(name,node);
 };
 if(state.config)render();

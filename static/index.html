@@ -4,16 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#5146d9">
-  <meta name="description" content="UniSched — university timetable planning for Datta Meghe College of Engineering, Airoli, Navi Mumbai.">
-  <title>UniSched · Campus, in sync.</title>
+  <meta name="description" content="SmartSched — university timetable planning for Datta Meghe College of Engineering, Airoli, Navi Mumbai.">
+  <title>SmartSched · Campus, in sync.</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css?v=lab-allowance-1">
   <script src="/static/app.js?v=lab-allowance-1" defer></script>
-  <script src="/static/workspace.js?v=reports-zip-1" defer></script>
-  <script src="/static/editing.js?v=lab-allowance-1" defer></script>
+  <script src="/static/workspace.js?v=smart36" defer></script>
+  <script src="/static/editing.js?v=studio3" defer></script>
   <script src="/static/tutorials.js?v=lab-allowance-1" defer></script>
   <script src="/static/projects.js?v=lab-allowance-1" defer></script>
-  <script src="/static/assistant.js?v=lab-allowance-1" defer></script>
+  <script src="/static/copilot.js?v=1" defer></script>
+  <script src="/static/assistant.js?v=studio2" defer></script>
   <script src="/static/availability.js?v=reports-zip-1" defer></script>
 <script src="/static/horizontal.js?v=lab-allowance-1" defer></script>
 <link rel="stylesheet" href="/static/horizontal.css?v=lab-allowance-1">
@@ -21,7 +22,7 @@
 </head>
 <body>
   <aside class="sidebar" id="sidebar">
-    <a class="brand" href="#overview" aria-label="UniSched home"><span class="brand-symbol">u<span></span></span><span>UniSched<small>CAMPUS, IN SYNC.</small></span></a>
+    <a class="brand" href="#overview" aria-label="SmartSched home"><span class="brand-symbol">s<span></span></span><span>SmartSched<small>CAMPUS, IN SYNC.</small></span></a>
     <div class="workspace-switch"><span class="college-mark">DM</span><div>DMCE, Airoli<small>Academic workspace</small></div><span class="workspace-dot"></span></div>
     <p class="nav-label">WORKSPACE</p>
     <nav aria-label="Main navigation">
@@ -29,6 +30,8 @@
       <a href="#timetables" data-page="timetables"><i data-icon="calendar"></i>Timetables<span class="nav-count" id="schedule-count">0</span></a>
       <a href="#generate" data-page="generate"><i data-icon="spark"></i>Generate by division</a>
       <a href="#setup" data-page="setup"><i data-icon="sliders"></i>Academic setup</a>
+      <a href="/static/studio.html"><i data-icon="shield"></i>Professor tools</a>
+      <a href="/static/smart.html"><i data-icon="spark"></i>Smart Import</a>
       <a href="#subjects" data-page="subjects"><i data-icon="book"></i>Subjects & courses</a>
       <a href="#departments" data-page="departments"><i data-icon="building"></i>Departments</a>
       <a href="#tutorials" data-page="tutorials"><i data-icon="book"></i>Tutorials / remedial</a>
@@ -47,7 +50,7 @@
   <div class="app-shell">
     <header class="topbar"><div class="topbar-left"><button class="icon-button mobile-menu" id="menu-toggle" aria-label="Toggle navigation"><i data-icon="menu"></i></button><span class="topbar-college">Datta Meghe College of Engineering<small>Airoli, Navi Mumbai</small></span></div><div class="topbar-right"><label class="department-switch">Department<select id="department-switch" aria-label="Active department"><option value="">All departments</option></select></label><span class="system-status" id="system-status"><span class="status-dot"></span>Connecting</span></div></header>
     <main id="main" tabindex="-1"><div class="initial-loading"><span class="spinner"></span>Opening your workspace…</div></main>
-    <footer class="page-footer"><span>UniSched <span class="muted">/</span> Thoughtfully scheduled.</span><span>Datta Meghe College of Engineering</span></footer>
+    <footer class="page-footer"><span>SmartSched <span class="muted">/</span> Designed &amp; Developed by Om Kawate.</span><span>Datta Meghe College of Engineering</span></footer>
   </div>
   <dialog id="modal"><div id="modal-content"></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>

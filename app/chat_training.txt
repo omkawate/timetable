@@ -1,0 +1,208 @@
+[late]
+Which labs are assigned out of faculty timings in every saved version?
+Are any practicals starting before the teacher arrives on Tuesday?
+Which labs end after the instructor leaves on Monday?
+Do all of JRG's labs respect his working hours?
+Where is the 45 minute allowance used in v32?
+List faculty timing violations for practicals in the latest schedule
+Which lab batches are scheduled past the teacher's departure?
+Show Thursday practicals running beyond the official shift
+Are any Friday labs outside assigned hours in version 27?
+How many late lab bookings does NYM have?
+Which practicals need overtime and how many minutes?
+Check staff availability violations for laboratory periods
+List all out-of-time labs with room numbers
+Is any lab scheduled too early for the professor?
+Show lab exceptions by teacher and weekday
+Which labs stretch past closing time for faculty?
+Are any lab teachers working outside regular hours?
+List the practical sessions that exceed staff duty time
+Which labs don't fit the assigned faculty window?
+Does RJ have labs after her normal hours?
+Where are faculty staying late for labs on Wednesday?
+Check practicals that start before duty begins
+Find laboratory sessions that break faculty hours in version 31
+Any labs after faculty goes home?
+Which professors need to stay back for practicals?
+[free]
+Who is available on Monday at 11 AM to cover a class?
+Which labs are vacant Tuesday at 1:45 pm?
+Can I find a free classroom Wednesday at 2:45?
+Is JRG free on Thursday at 10 AM?
+Which professors are on campus and unbooked Friday at 12?
+Show rooms without a booking on Tuesday at 9
+List available lab rooms Monday at 3:45 pm in v26
+Which faculty can take a lecture on Friday at 11?
+Who has a free period Thursday at noon?
+Show empty classrooms and idle staff Tuesday at 10
+Are there unoccupied labs Wednesday at 11 am?
+Can RVB cover Monday at 12 pm?
+Who has no class Tuesday at 3:45 PM?
+Show free teaching staff Wednesday at 9 am in version 35
+Which classrooms have no lecture on Monday at 2:45?
+Free rooms and professors for Friday at 10 AM
+Are any teachers available for substitution Monday at 11?
+Check vacancies in labs Thursday at 13:45
+Find an unused classroom Monday at 11 in v29
+Who has an open slot at 10 on Thursday?
+Show faculty free during the Tuesday 11 am period
+Which teachers have no bookings Monday at 1:45?
+What rooms are empty on Wednesday at 15:45?
+Is there a spare laboratory on Friday at 9?
+Who is not teaching at 10 am on Tuesday?
+[load]
+How many teaching hours does PMN have in version 30?
+Break down RVB's load into theory labs and tutorials
+Who has the largest weekly workload including practicals?
+Show the highest teaching hours across the department
+Which professor is teaching the most this semester?
+Explain the weekly workload calculation for KPR
+How much of NYM's workload comes from labs?
+Which staff exceed their teaching limits?
+Rank professors by actual timetable hours
+How many hours are assigned to JRG each week?
+List weekly hours for all faculty with a lecture breakdown
+Compare workload for RJ and PMN
+Which faculty have the busiest weekly schedule?
+Who teaches the highest number of hours in v32?
+Which teachers have zero teaching hours?
+Show me the load distribution of my department
+How many hours of theory and practicals does HAK teach?
+Who is above their cap in this timetable?
+How much workload does each professor receive?
+Calculate lecture hours separately from lab hours for GMA
+List overworked teachers by weekly hours
+What is the total contact time of RVB?
+Show actual teaching workload for every saved version
+What is the split of teaching hours by type for JRG?
+Check faculty load against weekly limits
+[move]
+Can we move JRG's lab without disturbing the other divisions?
+Suggest lab rotations that reduce staff overtime
+Reassign practical slots to avoid late departures in v32
+Find a different time for NYM's lab keeping lectures fixed
+Could we swap labs in the same batch to avoid timing problems?
+Show a feasible exchange of lab periods for RJ
+Optimize practicals without changing professor assignments
+Find a better lab arrangement with fewer late finishes
+Can we fix the practicals running after faculty hours?
+How can we eliminate out of time labs with minimum changes?
+Try moving the late labs to earlier slots
+Suggest changes to keep practicals within working hours
+Rearrange laboratory sessions without moving theory
+Is it possible to shift RVB practicals?
+Propose an alternative schedule for labs that exceed duty hours
+Could you shuffle our labs and preserve batch attendance?
+Search for a lab swap that keeps all classes continuous
+Minimise the number of late laboratory sessions
+Can the solver reduce lab timing exceptions in this version?
+Find alternative practical placements for JRG
+Show me a safe lab rescheduling option
+Recommend a better slot for late labs in version 26
+Try to fit labs inside staff working hours
+Can we improve practical timing without changing divisions?
+Give a plan to resolve lab overtime
+[arrival]
+What if RVB starts at 10:30 instead?
+How many classes would JRG miss arriving at 11?
+Suppose PMN can only arrive at 10 am
+Which sessions become too early if RJ arrives at 9:45?
+Change NYM arrival to 10 for a preview
+Check impact of a later start for RVB at 11 am
+If KPR comes at 10:30 what is affected?
+What would happen if GMA reported at 9:45?
+Show a preview for a new arrival time of 10 for HAK
+Which lectures start before PMN could arrive at 11?
+What if I push JRG's arrival to 10 AM?
+Preview a delay in RJ arrival to 11
+Can RVB begin work at 10:15?
+If AAD gets to college at 10 what would overlap?
+Check the impact of shifting NYM start time to 9:45
+How many of RVB's sessions would start before a proposed arrival at noon?
+What classes are affected if JSP comes from 10?
+Simulate moving GMA reporting time to 11 am
+Is a 10 am arrival workable for PMN?
+Assume JRG has a new start time at 10
+Will later arrival at 11 affect RJ?
+What if HAK arrives one hour later at 10?
+Test RVB availability starting from 11
+Show sessions affected by changing KPR arrival to 10:45
+Which classes clash if NYM reports at 10?
+[schedule]
+List Monday theory lectures taught by PMN
+What labs does RJ teach on Tuesday?
+Show lectures scheduled in room 801 on Wednesday
+Which tutorials use room 710 in v32?
+Show Sem 4 batch A1 laboratory schedule
+Which classes does JRG take on Friday?
+What is scheduled for second year division B on Tuesday?
+Show all Thursday practicals for third year
+Who teaches in room 705 on Monday?
+What is happening in lab 901 Wednesday at 11?
+Show the timetable for RVB with rooms
+When is the final year project scheduled?
+Which classes start at 9 on Monday?
+List all practicals for batch C2 semester 6
+Check room 809 bookings for Friday
+When does PMN take lectures?
+Which labs are scheduled in room 902 on Thursday?
+Where is HAK teaching on Monday at 11?
+Show final year division A labs on Monday
+List the Wednesday schedule for division C
+What are the timings of lab sessions for B1?
+Is any theory lecture using classroom 710?
+Show tutorials for SE division A
+Find project periods for TE on Friday
+Who is teaching the third year at 11 AM Wednesday?
+[compare]
+Compare version 31 with 32 for clashes and gaps
+Show the differences between timetables 29 and 36
+Which version has fewer lab exceptions 32 vs 35?
+Compare versions 25 and 26 on classroom changes
+Rank all versions by hard conflicts and late labs
+Which timetable is better 30 or 31?
+Compare version 35 to version 36 using the audit
+What changed from v26 to v29 in terms of gaps?
+Compare all saved timetables across both terms
+How does version 30 compare with 32?
+Show the quality metrics for every version
+Which version has the least overtime and no clashes?
+Compare v35 versus v36 for student gaps
+Which schedule is better between 27 and 32?
+List hard violations and late labs across all versions
+Which plan has the fewest room switches?
+Show side by side counts for 26 vs 28
+Compare timetable 32 and timetable 35
+What are the differences in quality between 29 and 31?
+Which saved plan is best for lab timing?
+Show a comparison of every timetable
+Give the audit metrics for version 30 versus 35
+Which version has fewer conflicts 30 or 34?
+Compare internal gaps for all versions
+Compare #28 and #29 for lecture room continuity
+[other]
+Is there a conflict in the latest version?
+Check if any students have gaps between classes
+What are the hard violations in v32?
+Explain why a room change is happening
+Are there replacement rooms for this session?
+How can I improve classroom continuity?
+Does version 30 have any clashes?
+Are rooms double booked in this timetable?
+Check for overlapping lectures
+Can students sit idle in the middle of a day?
+Summarize saved timetable 26
+Explain which constraints were checked
+What is a classroom run?
+Are there any simultaneous faculty bookings?
+Check conflicts in my plan
+Is this timetable safe to use?
+Tell me whether batches have internal gaps
+What can you do for me?
+Hi there
+How do I create a new timetable?
+What are the quality issues in this version?
+Explain the solver report
+Is the current division timetable clash free?
+Where can I edit an assignment?
+Can I use another room for this class?

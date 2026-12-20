@@ -1,0 +1,65 @@
+SmartSched | Professor tools
+Designed and developed by Om Kawate
+
+Existing portable installation
+Close the browser and SmartSched server. Keep a backup of your data folder.
+Extract SmartSched-Professor-Update.zip into the folder with SmartSched.exe.
+Merge the folders, replace program files, reopen SmartSched and press Ctrl+F5.
+This update contains no databases or GGUF files.
+
+New installation
+Extract the entire Windows x64 portable ZIP into a writable folder.
+Keep the full copy separate from any live installation. It contains the
+supplied academic snapshot through version 36. Do not publish it publicly.
+Start SmartSched.exe. Qwen is optional. The model download needs internet once.
+If you already have the model, copy its GGUF into AI before starting.
+
+AI chat assistant
+Ask "Who is free Monday at 10 in v36?" then "Same for v31".
+Ask "What if RVB arrives at 10?" or "JRG is absent tomorrow. Who can cover?"
+Relative dates use the laptop's local date. Weekday checks refer to the
+recurring timetable. Use Faculty leave for dated checks including recorded leave.
+A name on the cover list never changes a teaching assignment. Check qualifications.
+"Shift PMN's Friday lab to Wednesday" opens a move preview. Choose a batch
+when several sessions match. If no single placement passes, inspect the
+conflict reasons and use the existing manual editor for simultaneous changes.
+The microphone works only with on-device recognition and an installed en-US
+speech pack. No online voice fallback is used. Chat history is per browser.
+Clear conversation on shared machines.
+
+Professor tools
+Audit shows the selected version's scheduled divisions and departments.
+Print it or use the browser's Save as PDF command. The score is advisory.
+Approval also shows the audit. Hard violations block approval.
+Alternatives tries timing repairs and room changes. Choose a division to protect
+all other divisions. A time-limited search may return fewer than three options
+or no improvement. Review each difference before approval. The optional
+preference checkbox remembers the scope and lecture lock for this term on
+this browser after approval. Compare displays two saved snapshots.
+Undo opens a saved draft's parent. Redo returns to the draft during this visit.
+No version is deleted. These buttons do not undo academic data changes.
+Leave dates affect date-specific cover suggestions, not recurring timetables.
+
+Smart Import
+Upload DOCX, XLSX, UTF-8 TXT, or text-layer PDFs. Use PDF page for lengthy
+reports. Paste copied messages directly. For photos install Tesseract OCR
+with English data locally on PATH or in Program Files/Tesseract-OCR.
+Images must be JPEG or PNG. OCR is most reliable on print. Handwriting may
+need manual transcription. Scanned PDF pages need image upload. Limit 4 MB
+per file and 8,000 extracted characters per section. Review the extracted
+text and assignment rows, validate and confirm before saving.
+
+Backups & AI
+Snapshots go to data/snapshots on first start each day and on Back up now.
+Close SmartSched before Restore SmartSched.cmd. Select a backup, then type
+RESTORE. An existing database is copied before replacement. Keep a private
+off-device backup too. Check disk space and manage old snapshots manually.
+For future updates use Stage SmartSched update.cmd to approve an official
+offline patch ZIP. The next startup checks the staged ZIP has not changed,
+backs up affected program files under updates, then installs the patch.
+Only stage trusted program updates. There is no online update feed.
+Use the listed filenames for single-file Qwen2.5 Instruct Q4_K_M models
+in AI. The 1.5B downloader is included. Larger models must be supplied
+separately. Select installed models under Backups & AI. The interface uses
+a local CPU engine and can be slow on older machines. Never rename a split
+model part as a complete model. No Ollama service is needed.

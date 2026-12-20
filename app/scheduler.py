@@ -1,5 +1,6 @@
 """Constraint scheduling, real capacity checks, and explainable scoped generation."""
 from .combined import family as elective_family
+from .college import allowed, limit_day
 from .resources import year_available, teacher_available, faculty_available_slots
 import math
 import secrets
@@ -72,7 +73,7 @@ def preflight(config: Configuration):
             if item.teacher_id is None:
                 continue
             teacher = teachers[item.teacher_id]
-            possible = any(settings.fits(day,slot,duration) and year_available(settings,group,periods[slot][0],periods[slot+duration-1][1],kind) and teacher_available(config,teacher,kind,periods[slot][0],periods[slot+duration-1][1]) and lecture_allowed(teacher,kind,*[periods[slot][0],periods[slot+duration-1][1]])
+            possible = any(settings.fits(day,slot,duration) and allowed(settings,group,item,kind,day,periods[slot][0],periods[slot+duration-1][1]) and year_available(settings,group,periods[slot][0],periods[slot+duration-1][1],kind) and teacher_available(config,teacher,kind,periods[slot][0],periods[slot+duration-1][1]) and lecture_allowed(teacher,kind,*[periods[slot][0],periods[slot+duration-1][1]])
                            for day in range(len(settings.days)) for slot in range(len(periods)))
             if not possible:
                 problems.append(issue('LAB_AVAILABILITY' if kind != 'lecture' else 'TEACHER_AVAILABILITY',
@@ -165,7 +166,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
                     f'Kept student days consecutive within {settings.start}–{settings.end}, excluding breaks and blocked periods. '+('Every batch starts at college opening.' if settings.start_at_opening else 'Batches may arrive later; no internal gaps are allowed.'),
                     'Assigned rooms with matching department and year eligibility. Shared rooms are allocated dynamically when Auto is selected.',
                     'Combined elective options run simultaneously in separate classrooms.' if settings.combined_elective_students else 'Reserved separate elective periods within each department and semester, including across divisions.',
-                    'Respected teacher coming/leaving times, daily and weekly limits, and lab/project eligibility. Sessions never cross breaks.',
+                    'Checked faculty availability, applicable lab allowances and eligibility. Sessions never cross breaks.',
                     f'Preserved {len(locked)} sessions outside the selected divisions from the base timetable.' if locked else 'Created a fresh plan for the selected scope.',
                     'Spread each subject’s lectures across working days; subjects with up to one lecture per working day never repeat on the same day.' if settings.spread_lectures else 'Used the saved lecture-distribution policy.',
                     f'Classroom preference: {settings.classroom_run_length} consecutive lecture periods; {room_quality["classroom_changes"]} changes, including {room_quality["early_changes"]} before the preferred run length. Mandatory constraints remain enforced.' if settings.classroom_run_length>1 else 'Classroom continuity optimization was not requested.',
@@ -259,6 +260,8 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
                         continue
                     if not settings.fits(day,slot,duration) or not year_available(settings,group,periods[slot][0],periods[slot+duration-1][1],kind):
                         continue
+                    if not allowed(settings,group,item,kind,day,periods[slot][0],periods[slot+duration-1][1]):
+                        continue
                     if not teacher_available(selected,teacher,kind,periods[slot][0],periods[slot+duration-1][1]):
                         continue
                     if not lecture_allowed(teacher,kind,periods[slot][0],periods[slot+duration-1][1]):continue
@@ -327,6 +330,14 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
         for day in range(len(days)):
             model.Add(sum(sum(coverage['teacher',teacher.id,day,p]) for p in range(len(periods))) <= teacher.max_daily_slots)
 
+    if settings.college_rules:
+        for teacher in selected.teachers:
+            if (teacher.short_code or '').upper() in ('KJ','KAJ'):
+                for day in range(len(days)):
+                    for i,(a,_) in enumerate(periods):
+                        for j,(_,b) in enumerate(periods):
+                            if a < '10:00' and b > '15:45':
+                                model.Add(sum(coverage['teacher',teacher.id,day,i])+sum(coverage['teacher',teacher.id,day,j])<=1)
     peak = model.NewIntVar(0,len(periods),'largest_daily_load')
     lower_bound = 0
     for group in selected.groups:
@@ -355,21 +366,28 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
                     model.Add(sum(starts)<=1).OnlyEnforceIf(no_gaps)
                 if load >= len(days) and busy:
                     model.Add((busy[0] if settings.start_at_opening else sum(busy)) >= 1).OnlyEnforceIf(no_gaps)
+                if limit_day(settings,group,day):
+                    available = [q for q in settings.available(day) if year_available(settings,group,*periods[q])]
+                    for i,a in enumerate(available):
+                        for j,b in enumerate(available):
+                            if periods[a][0]<'10:00' and periods[b][1]>'17:00':
+                                model.Add(busy[i]+busy[j]<=1)
                 model.Add(sum(busy) <= peak)
-    if settings.balanced_days:
+    if settings.balanced_days or settings.college_rules:
         # Keep practicals distributed and mix theory into every practical day.
         for group in selected.groups:
             group_candidates=[(v,e) for v,e in candidates if e['group_id']==group.id]
             for day in range(len(days)):
                 lectures=[v for v,e in group_candidates if e['kind']=='lecture' and e['day']==day]
                 for v,e in group_candidates:
-                    if e['day']==day and e['kind']=='lab':
+                    if settings.balanced_days and e['day']==day and e['kind']=='lab':
                         model.Add(sum(lectures)>=1).OnlyEnforceIf(v)
             for unit in student_units(selected,group):
                 ids={o.id for o in selected.offerings if unit in affected_units(selected,o)}
                 total=sum(o.labs for o in selected.offerings if o.id in ids)
                 for day in range(len(days)):
                     practicals=[v for v,e in group_candidates if e['kind']=='lab' and e['day']==day and e['offering_id'] in ids]
+                    if not settings.balanced_days: continue
                     model.Add(sum(practicals)<=math.ceil(total/len(days)))
                     if total>=len(days): model.Add(sum(practicals)>=1)
                 for v,e in group_candidates:

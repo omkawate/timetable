@@ -59,7 +59,14 @@ def eligible_rooms(config, offering, kind):
     teacher=next((t for t in config.teachers if t.id==offering.teacher_id),None)
     required=teacher.preferred_lab_ids if teacher and expected=='lab' and kind in ('lab','project') and teacher.lab_preference_mode=='required' else []
     allotted=config.settings.lecture_rooms_by_year.get(str((group.semester+1)//2)) if kind=="lecture" else None
-    return [room for room in config.rooms if (config.settings.lecture_room_backup or allotted is None or room.id in allotted) and room.kind == expected and (not required or room.id in required) and (not fixed or room.id == fixed)
+    if config.settings.college_rules and any(r.name.strip() in {'705','709','303','710','801','803','809'} for r in config.rooms):
+        from .college import ROOMS
+        names = ROOMS.get((group.semester+1)//2)
+        if kind == 'tutorial':
+            allotted = {r.id for r in config.rooms if r.name.strip() == '710'}
+        elif kind == 'lecture' and names:
+            allotted = {r.id for r in config.rooms if r.name.strip() in names}
+    return [room for room in config.rooms if not (config.settings.college_rules and kind=="lecture" and room.name.strip()=="710") and (config.settings.lecture_room_backup or allotted is None or room.id in allotted) and room.kind == expected and (not required or room.id in required) and (not fixed or room.id == fixed)
             and (kind=="lecture" or room.capacity >= size) and room.department_id in (None, group.department_id)
             and (not room.eligible_years or (group.semester+1)//2 in room.eligible_years)]
 
@@ -100,7 +107,7 @@ def preference_cost(config,offering,kind,room_id,start,end):
             cost+=20
     if config.settings.year_hours and kind=='lab' and start!='00:00':
         if teacher and end>teacher.departure:
-            cost+=10
+            cost+=10000 if config.settings.college_rules else 10
         if group.semester in (7,8) and (start,end)!=('11:00','13:00'):
             cost+=5
         if teacher and teacher.arrival=='09:45' and teacher.departure=='17:45' and start!='15:45':
@@ -142,6 +149,8 @@ def effective_limits(config):
 
 
 def year_available(settings, group, start, end, kind=None):
+    if settings.college_rules and group.semester in (7,8) and kind in (None,"project"):
+        return True
     if settings.final_labs_by_1545 and group.semester in (7, 8) and kind == 'lab' and end > '15:45':
         return False
     if settings.final_year_from_ten and group.semester in (7, 8) and start < '10:00':
@@ -162,6 +171,13 @@ def teacher_available(config,teacher,kind,start,end):
     from .calendar import minutes
     if teacher is None:return True
     allowance=config.settings.lab_availability_allowance_minutes if kind=='lab' else 0
+    if config.settings.college_rules and kind=='lab':
+        from .college import STRICT
+        code=(teacher.short_code or '').upper()
+        if code in STRICT:
+            allowance=0
+        if code=='RVB' and start<'13:45':
+            return False
     before=0 if config.settings.year_hours else allowance
     return minutes(start)>=minutes(teacher.arrival)-before and minutes(end)<=minutes(teacher.departure)+allowance
 

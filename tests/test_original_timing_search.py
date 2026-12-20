@@ -10,7 +10,8 @@ ROOT=Path(__file__).resolve().parents[1]
 def test_original_academic_data_and_availability_restored():
     def read(path):
         with sqlite3.connect(path) as db:return json.loads(db.execute('select body from configuration').fetchone()[0])
-    current=read(ROOT/'data/unisched.db');original=read(ROOT/'data/backups/before-eight-division-demo.db')
+    # Pin the odd-term restoration check to release 11ad5db, independent of the active semester.
+    current=json.loads(Path(__file__).with_name('odd_timing_snapshot.json').read_text());original=read(ROOT/'data/backups/before-eight-division-demo.db')
     assert current['settings'].pop('lab_availability_allowance_minutes')==45
     assert Configuration(**current)==Configuration(**original)
     c=Configuration(**current)

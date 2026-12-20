@@ -1,4 +1,8 @@
-# UniSched
+# SmartSched
+
+Designed & Developed by Om Kawate
+
+For offline Qwen Smart Import, see SMART_IMPORT.md.
 
 University timetable planning for **Datta Meghe College of Engineering, Airoli, Navi Mumbai**. Website, FastAPI, SQLite, and OR-Tools CP-SAT. No frontend build is required.
 
@@ -60,7 +64,7 @@ For the requested replacement data, use a freshly extracted folder **without cop
 
 ## AI chat
 
-The floating purple **AI chat** button is on the starting page and the sidebar. Local checks work without a key. Select a timetable/session to ask about eligible replacement classrooms and conflicts. Optional OpenAI explanations require `UNISCHED_OPENAI_API_KEY` in the server environment; never put keys in website code. Local checks remain authoritative and suggested changes are not automatically applied.
+The floating purple **AI chat** button is on the starting page and the sidebar. Local checks work without a key. Select a timetable/session to ask about eligible replacement classrooms and conflicts. Optional explanations use Qwen2.5 1.5B through bundled llama.cpp. Local checks remain authoritative and suggested changes are not automatically applied.
 
 ## Development checks
 

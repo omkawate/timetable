@@ -1,0 +1,31 @@
+SmartSched  |  Offline Timetable Copilot
+
+Close the app and its server. Extract this update inside the SmartSched
+folder next to SmartSched.exe. Merge app and static, replace matching files,
+restart SmartSched and press Ctrl+F5. No database or model files are included.
+
+Open AI chat assistant and click Try a timing repair. Replace the version
+number if needed and send the question. Example
+
+Take version 36, resolve faculty timing exceptions, keep second-year
+lectures unchanged, preserve Friday projects and generate the best possible
+alternative.
+
+Check the protected sessions and proposed changes. The default search keeps
+lectures fixed at first. It can also try moving third-year lectures within
+their original days if the first pass has no improvement. Use Keep all
+lectures fixed to prevent this. Second-year lectures, tutorials, projects,
+faculty assignments and final-year placements stay fixed. The search targets
+lab timing exceptions. Review the displayed scope because arbitrary extra
+instructions may not be understood.
+
+A matching proposal for the original version 36 snapshot is included as
+placement changes only. It is revalidated against the full timetable before
+preview. Different input uses a new time-limited search. The best result
+found is not guaranteed to be globally optimal. The college's other duties
+and events outside the saved timetable are not checked.
+
+Approve and save new draft creates a separate version in the source term.
+The original remains unchanged. Dismiss leaves everything unchanged.
+Previews expire after 30 minutes, a restart or 16 newer proposals.
+The solver runs offline without relying on Qwen or Ollama.

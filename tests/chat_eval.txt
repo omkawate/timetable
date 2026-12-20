@@ -1,0 +1,40 @@
+late|Lab duty after departure for KNS in v33
+late|Which practicals violate teaching staff timings?
+late|Count the lab overtime cases on Friday
+late|Any lab scheduled beyond working hours for RJ?
+late|Which teachers have to stay past their shift for lab?
+free|Find vacant lecture halls for Thursday at 10 am
+free|Who is available for a substitution Tuesday at 12 pm?
+free|List empty labs on Monday at 10 am
+free|Are any professors free at 2:45 on Friday?
+free|Is KPR available on Wednesday at 11?
+load|Rank faculty by number of weekly teaching hours
+load|Who has the biggest teaching workload?
+load|How much lab workload is assigned to RVB?
+load|Which teacher is busiest in v27?
+load|Can I see weekly hours for PMN?
+move|Propose swaps for practicals to reduce overtime
+move|Can you reschedule JRG lab in version 35?
+move|Suggest a better time for the lab of RJ
+move|How to optimize late laboratory periods?
+move|Move the lab earlier without touching lectures
+arrival|What if KPR arrives at 11 on all days?
+arrival|Test arrival at 10:30 for JRG
+arrival|Preview a change to PMN arrival at 10
+arrival|If RVB comes at 11 which sessions are affected?
+arrival|Can RJ begin work at 9:45?
+schedule|Who teaches labs in room 902 on Wednesday?
+schedule|List Friday theory lectures for division A
+schedule|Show the schedule for PMN on Thursday
+schedule|Which practicals do Sem 4 batch B2 attend?
+schedule|When are final year projects held?
+compare|Compare version 26 with 31
+compare|Check the differences between versions 30 and 35
+compare|Which schedule is better 32 vs 33?
+compare|Show quality metrics for all saved versions
+compare|Compare the audit of v26 and v35
+other|Any timetable clashes in version 28?
+other|Is room double booking a problem?
+other|Check the student gaps in version 29
+other|Can a classroom be replaced?
+other|What are the hard conflicts here?

@@ -1,4 +1,5 @@
 """Measured timetable analytics and an independent constraint audit."""
+from .college import allowed, limit_day
 from .resources import year_available, teacher_available, faculty_available_slots
 from collections import defaultdict, Counter
 import math
@@ -39,6 +40,8 @@ def analyze(record):
             violations.append(f'{s.code}: ineligible room or insufficient seats.')
         if not settings.fits(e['day'],e['slot'],e['duration']):
             violations.append(f'{s.code}: session crosses a break, blocked period, or end of day.')
+        if not allowed(settings,g,o,e['kind'],e['day'],periods[e['slot']][0],periods[e['slot']+e['duration']-1][1]):
+            violations.append(f"{o.id}: outside college scheduling rules.")
         if not year_available(settings,g,periods[e['slot']][0],periods[e['slot']+e['duration']-1][1],e['kind']):
             violations.append(f"Division {g.division}: session outside academic year hours.")
         if not teacher_available(config,t,e['kind'],periods[e['slot']][0],periods[e['slot']+e['duration']-1][1]):
@@ -98,6 +101,13 @@ def analyze(record):
         by_kind={kind:len({(e['day'],p) for e in entries if e['teacher_id']==t.id and e['kind']==kind for p in range(e['slot'],e['slot']+e['duration'])})*settings.period_minutes/60 for kind in ('lecture','lab','tutorial','project')}
         teacher_rows.append({**{kind+'_hours':value for kind,value in by_kind.items()},'id':t.id,'name':t.name,'hours':hours,'weekly_limit':t.max_hours,'daily':daily,'daily_limit':t.max_daily_slots})
     student_rows=[]
+    if settings.college_rules:
+        for t in config.teachers:
+            if (t.short_code or '').upper() in ('KAJ','KJ'):
+                for day in range(len(settings.days)):
+                    used=slots['teacher',t.id,day]
+                    if used and periods[min(used)][0]<'10:00' and periods[max(used)][1]>'15:45':
+                        violations.append(f'{t.name}: morning and late teaching on the same day.')
     gaps=0
     filled=0
     for group in config.groups:
@@ -113,6 +123,8 @@ def analyze(record):
                     continue
                 if settings.start_at_opening and min(used) != next((p for p in settings.available(day) if year_available(settings,group,*periods[p])),None):
                     violations.append(f'Division {group.division}, {settings.days[day]}: starts after the first available period.')
+                if limit_day(settings,group,day) and periods[min(used)][0]<'10:00' and periods[max(used)][1]>'17:00':
+                    violations.append(f'{group.id}: early start with late finish.')
                 holes=sum(p not in used for p in settings.available(day) if min(used)<=p<=max(used))
                 gaps+=holes
                 filled+=len(used)

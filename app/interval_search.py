@@ -5,6 +5,7 @@ room/time. Student-day head/tail intervals enforce no internal gaps and the sele
 opening-time or flexible-arrival policy. The normal search handles heterogeneous/locked room configurations.
 """
 from .combined import family as elective_family
+from .college import allowed, limit_day
 from .resources import year_available, teacher_available, faculty_available_slots
 from collections import defaultdict
 import math
@@ -72,6 +73,7 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False, seed_en
             teacher=teachers.get(o.teacher_id)
             domain=[d*width+p for d in range(days) for p in range(width) if s.fits(d,p,duration) and (not aligned_labs or kind!='lab' or p%duration==0)
                 and (kind!="lab" or (d,p) not in excluded.get(o.id, ()))
+                and all(allowed(s,groups[m.group_id],m,kind,d,periods[p][0],periods[p+duration-1][1]) for m in members)
                 and all(year_available(s,groups[m.group_id],periods[p][0],periods[p+duration-1][1],kind) for m in members)
                 and (not teacher or (teacher_available(config,teacher,kind,periods[p][0],periods[p+duration-1][1]) and lecture_allowed(teacher,kind,periods[p][0],periods[p+duration-1][1])))]
             if not domain:return {'status':'infeasible','entries':[]}
@@ -141,6 +143,10 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False, seed_en
             opening=next((p for p in range(width) if year_available(s,group,*periods[p])),width)
             offset=model.NewIntVar(opening,opening if s.start_at_opening else width,'student_arrival');day_offsets[unit,d]=offset
             model.Add(offset+load<=width)
+            if limit_day(s,group,d) and periods[0][0]<'10:00' and periods[-1][1]>'17:00':
+                early=model.NewBoolVar('early')
+                model.Add(offset>=sum(a<'10:00' for a,b in periods)).OnlyEnforceIf(early.Not())
+                model.Add(offset+load<=sum(b<='17:00' for a,b in periods)).OnlyEnforceIf(early)
             intervals.append(model.NewIntervalVar(d*width,offset,d*width+offset,'student_day_head'))
             tail_start=model.NewIntVar(d*width,(d+1)*width,'tail_start');model.Add(tail_start==d*width+offset+load)
             tail_size=model.NewIntVar(0,width,'tail_size');model.Add(tail_size==width-offset-load)
@@ -151,7 +157,7 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False, seed_en
                 model.Add(daily_practical<=math.ceil(len(practicals)/days))
                 if len(practicals)>=days:model.Add(daily_practical>=1)
         model.AddNoOverlap(intervals)
-        if s.balanced_days:
+        if s.balanced_days or s.college_rules:
             for t in items:
                 if t['kind']!='tutorial':continue
                 at_start=model.NewBoolVar('tutorial_at_day_start')
@@ -186,6 +192,14 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False, seed_en
     for (kind,key,q),choices in grid.items():
         cap=len(labs) if kind=='room' and key==labs[0].id else len(classrooms) if kind=='room' and key==classrooms[0].id else 1
         model.Add(sum(choices)<=cap)
+    if s.college_rules:
+        for tid,teacher in teachers.items():
+            if (teacher.short_code or '').upper() in ('KAJ','KJ'):
+                for d in range(days):
+                    for i,(a,_) in enumerate(periods):
+                        for j,(_,b) in enumerate(periods):
+                            if a < '10:00' and b > '15:45':
+                                model.Add(sum(grid['teacher',tid,d*width+i])+sum(grid['teacher',tid,d*width+j])<=1)
     # Days have identical availability in this supported (unblocked) calendar.
     # A global weekday permutation can always put the first division's loads in
     # descending order, removing equivalent day permutations without removing plans.
@@ -193,7 +207,7 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False, seed_en
     day_totals=[sum(daily_load[u,d] for u in first_units if (u,d) in daily_load) for d in range(days)]
     # Repair placements carry weekday identities. Do not force a global weekday
     # permutation while trying to retain those placements (or a fixed subset).
-    if not seed_entries:
+    if not seed_entries and not s.college_rules:
         for a,b in zip(day_totals,day_totals[1:]):model.Add(a>=b)
     if preference_terms or repair_terms:model.Minimize(sum(preference_terms)*1000+sum(repair_terms))
     model.AddDecisionStrategy([task['start'] for task in tasks],cp_model.CHOOSE_FIRST,cp_model.SELECT_MIN_VALUE)
