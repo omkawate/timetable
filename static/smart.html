@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/static/favicon.svg"><title>Smart Import · SmartSched</title>
-<link rel="stylesheet" href="/static/style.css"><script defer src="/static/smart.js?v=studio2"></script>
+<link rel="stylesheet" href="/static/style.css"><script defer src="/static/smart.js?v=faculty5"></script>
 <style>
 body{background:#f5f6fc;color:#222944}header{background:white;border-bottom:1px solid #e3e5f1}
 .wrap{width:min(1250px,94%);margin:auto;padding:22px 0}.line{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -16,28 +16,42 @@ summary{cursor:pointer;color:#5146d9}pre{white-space:pre-wrap;overflow-wrap:anyw
 #message{white-space:pre-line;padding:12px 0;color:#4234aa;font-weight:600}#message.error{color:#a62e28}
 #badge{background:#eeebfd;padding:9px 14px;border-radius:20px;font-size:13px}
 button:disabled{opacity:.5;cursor:default}footer{font-size:13px;color:#68718c}ol{font-size:14px;line-height:1.8;max-height:230px;overflow:auto}
+#sheet-body h3{font-size:16px;margin:18px 0 6px}.sheet-scroll{overflow:auto;margin-bottom:20px}
+.sheet-scroll th{background:#f1f2fb}.sheet-scroll td,.sheet-scroll th{padding:10px;border-bottom:1px solid #e5e8f3;vertical-align:top}
+.sheet-scroll label{display:flex;align-items:center;gap:7px;margin:4px 0;font-weight:600;white-space:nowrap}
+.sheet-scroll select{width:190px;font-weight:400}.sheet-scroll span{color:#287054}.sheet-scroll input{width:62px}#sheet-error{color:#a62e28}
 </style></head>
 <body><header><div class="wrap line between"><a href="/#overview"><strong>SmartSched</strong></a><a href="/#setup">← Academic setup</a></div></header>
 <div class="wrap">
 <div class="line between"><h1>Smart Import</h1><span id="badge">Checking local Qwen…</span></div>
 <div class="line"><strong id="term"></strong><label>Department <select id="department"></select></label><a href="/#setup">Switch term</a></div>
+<section class="box" id="faculty-sheet">
+<div class="line between"><h2>Faculty allocation</h2><a href="/#subjects">Add subjects and labs</a></div>
+<p>Choose professors for each division and batch. Saved assignments are locked. Leave cells blank to assign them later. Only filled cells go to review.</p>
+<div class="line"><label>Year and semester <select id="sheet-sem"></select></label>
+<label>Show <select id="sheet-kind"><option value="">All sessions</option><option value="lecture">Theory</option><option value="lab">Labs</option><option value="tutorial">Tutorials</option></select></label></div>
+<p id="sheet-info" role="status">Loading subjects…</p>
+<div id="sheet-body"></div>
+<div class="line"><button class="button primary" id="sheet-review" disabled>Review faculty assignments</button><span id="sheet-count"></span></div>
+<p id="sheet-error" role="alert"></p>
+</section>
 <section class="box"><div class="line between"><h2>1 &nbsp; Add academic data</h2><label>PDF page <input id="pdf-page" type="number" min="1" max="30" placeholder="All" style="width:75px"></label><label>Read a file <input type="file" id="file" accept=".docx,.xlsx,.txt,.pdf,.jpg,.jpeg,.png"></label></div>
 <p>Paste a WhatsApp message or one division at a time. Text PDFs and photos are supported. Photo text recognition needs local Tesseract. Handwriting can be inaccurate. Verify every row. Review the active term above. Uploads and Qwen requests are processed on the computer running SmartSched.</p>
-<div class="line"><label>Read with <select id="mode"><option value="ai">Selected Qwen model · local</option><option value="rows">Structured rows · no AI</option></select></label><button class="button small" id="retry">Check model</button></div>
-<p id="setup" hidden>Run <b>Download Qwen.cmd</b> once with internet access, then check the model again. You can also select structured rows.</p>
+<div class="line"><label>Read with <select id="mode"><option value="ai">Automatic · fast reader, then offline Qwen</option><option value="rows">Structured rows · no AI</option></select></label><button class="button small" id="retry">Check model</button></div>
+<p id="setup" hidden>Run <b>Download Qwen.cmd</b> once with internet access, then check the model again. Automatic mode reads the examples below without Qwen.</p>
 <textarea id="source" aria-label="Academic text" placeholder="Second Year – Division A&#10;Operating Systems (OS204) – RVB – 3 lectures per week&#10;Operating Systems Lab (OSL204) – A1 – KJ – 1 lab per week"></textarea>
-<details id="help"><summary>Structured rows and defaults</summary>
+<p id="progress" role="status" style="font-weight:600">Choose a file or paste text to begin.</p><details id="help"><summary>Structured rows and defaults</summary>
 <pre>Year | Division | Batch | Type | Subject | Code | Faculty | Sessions | Arrival | Departure
 SE | A | | lecture | Operating Systems | OS204 | RVB | 3
 SE | A | A1 | lab | Operating Systems Lab | OSL204 | KJ | 1
 SE | A | A1 | tutorial | Mathematics | MAT204 | AAD | 1
 TE | B | | project | Mini Project | MP306 | | 1
 |||timing|||RVB||09:45|17:45</pre>
-Copy only the data rows. Use pipes or tabs. Blank counts default to three weekly lectures or one session for other types. Enter a row per batch. Use existing faculty, divisions and batches. Enter the official code for any new subject. Review Word table text and Excel values after extraction.</details>
-<div class="line between"><button class="button primary" id="extract" disabled>Read with Qwen</button><small id="length">0 / 8,000 characters</small></div></section>
+Column headings are optional. Use pipes or tabs. Blank counts default to three weekly lectures or one session for other types. Enter a row per batch. Use existing faculty, divisions and batches. Enter the official code for any new subject. Review Word table text and Excel values after extraction.</details>
+<div class="line between"><button class="button primary" id="extract" disabled>Read data</button><small id="length">0 / 8,000 characters</small></div></section>
 <section class="box"><div class="line between"><h2 id="title">2 &nbsp; Review assignments</h2><button class="button" id="add">+ Add row</button></div>
 <p>Compare every row with the source. Qwen can omit or misread details. Missing batches are flagged for review. Timing changes apply across all terms. Existing assignments stay intact.</p>
-<div id="grid"></div><p id="warnings"></p><button class="button" id="validate" disabled>Validate rows</button>
+<p id="summary"></p><div id="grid"></div><p id="warnings"></p><button class="button" id="validate" disabled>Validate rows</button>
 <div id="message" role="status"></div><ol id="changes"></ol>
 <div id="confirm" hidden><label><input type="checkbox" id="agree"> I checked the term, subjects, counts, faculty and shared timings.</label>
 <button id="save" class="button primary" disabled>Back up &amp; import</button></div></section>

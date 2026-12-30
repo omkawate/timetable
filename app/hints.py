@@ -10,6 +10,8 @@ from pathlib import Path
 
 def fingerprint(config):
     data=config.model_dump()
+    for key in ('early_lab_faculty','strict_lab_hours','fast_search'):
+        if not data['settings'].get(key):data['settings'].pop(key,None)
     if config.settings.enforce_faculty_caps:
         data['settings'].pop('enforce_faculty_caps',None)
     if config.settings.combined_electives is None:

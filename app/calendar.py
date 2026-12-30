@@ -35,6 +35,9 @@ class Settings(BaseModel):
     enforce_faculty_caps: bool = True  # Preserve the policy of historical snapshots.
     lecture_room_backup: bool = False
     lecture_rooms_by_year: dict[str,list[str]] = Field(default_factory=dict)
+    early_lab_faculty: list[str] = Field(default_factory=list,max_length=200)
+    strict_lab_hours: bool = False
+    fast_search: bool = False
     final_labs_by_1545: bool = False
     final_year_from_ten: bool = False
     flexible_year_hours: bool = False

@@ -213,7 +213,7 @@ def solve_intervals(config,time_limit,random_seed=42,aligned_labs=False, seed_en
     model.AddDecisionStrategy([task['start'] for task in tasks],cp_model.CHOOSE_FIRST,cp_model.SELECT_MIN_VALUE)
     solver=cp_model.CpSolver();solver.parameters.max_time_in_seconds=max(.001,time_limit)
     solver.parameters.num_search_workers=8;solver.parameters.random_seed=random_seed
-    solver.parameters.stop_after_first_solution=not bool(preference_terms)
+    solver.parameters.stop_after_first_solution=s.fast_search or not bool(preference_terms)
     status=solver.Solve(model)
     if status not in (cp_model.OPTIMAL,cp_model.FEASIBLE):
         return {'status':'infeasible' if status==cp_model.INFEASIBLE else 'timeout','entries':[]}

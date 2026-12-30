@@ -18,8 +18,10 @@ try{
  }
 }catch(e){console.warn('Could not restore chat');}
 function assistantPage(){
+ const draft=sessionStorage.getItem('termDraft');
+ if(draft)queueMicrotask(()=>{const box=$('#assistant-question');if(box){box.value=draft;sessionStorage.removeItem('termDraft')}});
  const a=assistantState;
- return pageHeading('TIMETABLE ASSISTANT','Ask about your timetable.','Try “Who is free Monday at 10 in v36?” then “Same for v31”. The last 20 exchanges stay in this browser until you clear the conversation.')+`${copilotPanel()}<section class="panel panel-body"><details id="chat-options"><summary>Optional settings and room checks</summary><div class="form-grid"><div class="field"><label for="assistant-plan">Timetable scope</label><select id="assistant-plan">${optionsHTML([['','Automatic · latest feasible timetable'],...state.history.map(g=>[g.id,`#${g.id} · ${g.name} · ${g.status}`])],a.generation)}</select></div><div class="field"><label for="assistant-session">Session for a room check</label><select id="assistant-session" ${a.generation?'':'disabled'}><option value="">Choose a timetable first</option></select></div><div class="field"><label for="assistant-mode">Assistant mode</label><select id="assistant-mode">${optionsHTML([['auto','Instant checks · Qwen for explanations'],['local','Local checks · no API key'],['qwen','Qwen explanation + local checks']],a.mode)}</select></div></div></details><p id="assistant-status" class="inline-help">Loading assistant status…</p><p class="inline-help" id="assistant-online-note" ${a.mode==='qwen'?'':'hidden'}>Qwen explains the local checks on this computer. Verify its answer against the checks below. No timetable is changed.</p><div class="button-row"><button class="button small" data-action="assistant-example" data-question="Is there a replacement classroom for this session?">Find another room</button><button class="button small" data-action="assistant-example" data-question="Explain conflicts and gaps in these timetables.">Explain conflicts</button><button class="button small" data-action="assistant-example" data-question="How can I reduce classroom changes?">Classroom continuity</button><button class="button small" data-action="assistant-example" data-question="Explain the faculty workload.">Faculty workload</button></div></section><section class="panel panel-body section-spacer"><div id="assistant-messages" class="assistant-messages" aria-live="polite">${a.messages.map(assistantMessage).join('')||'<p class="inline-help">Try “Compare versions 35 and 36”, “Show late labs in all versions” or “Who is free Monday at 11 AM?”</p>'}</div><form id="assistant-form"><div class="field"><label for="assistant-question">Your question</label><button type="button" class="button small" id="dictate">Voice input · offline</button><span id="speech-note" aria-live="polite"></span><textarea id="assistant-question" rows="3" maxlength="1500" required placeholder="Ask about any version or compare saved plans…"></textarea></div><div class="form-error" id="assistant-error" role="alert"></div><div class="button-row section-spacer"><button class="button primary" type="submit" ${a.busy?'disabled':''}>${a.busy?'Checking…':'Ask assistant'}</button><button class="button" type="button" data-action="assistant-clear">Clear conversation</button></div></form></section>`;
+ return pageHeading('TIMETABLE ASSISTANT','Ask about your timetable.','Try “Use 2027-28 Odd”, “Change PS to auto classroom”, “Keep RVB labs by 3:45”, “Show term rules” or “Generate all divisions”. The last 20 exchanges stay in this browser until you clear the conversation.')+`${copilotPanel()}<section class="panel panel-body"><details id="chat-options"><summary>Optional settings and room checks</summary><div class="form-grid"><div class="field"><label for="assistant-plan">Timetable scope</label><select id="assistant-plan">${optionsHTML([['','Automatic · latest feasible timetable'],...state.history.map(g=>[g.id,`#${g.id} · ${g.name} · ${g.status}`])],a.generation)}</select></div><div class="field"><label for="assistant-session">Session for a room check</label><select id="assistant-session" ${a.generation?'':'disabled'}><option value="">Choose a timetable first</option></select></div><div class="field"><label for="assistant-mode">Assistant mode</label><select id="assistant-mode">${optionsHTML([['auto','Instant checks · Qwen for explanations'],['local','Local checks · no API key'],['qwen','Qwen explanation + local checks']],a.mode)}</select></div></div></details><p id="assistant-status" class="inline-help">Loading assistant status…</p><p class="inline-help" id="assistant-online-note" ${a.mode==='qwen'?'':'hidden'}>Qwen explains the local checks on this computer. Verify its answer against the checks below. No timetable is changed.</p><div class="button-row"><button class="button small" data-action="assistant-example" data-question="Is there a replacement classroom for this session?">Find another room</button><button class="button small" data-action="assistant-example" data-question="Explain conflicts and gaps in these timetables.">Explain conflicts</button><button class="button small" data-action="assistant-example" data-question="How can I reduce classroom changes?">Classroom continuity</button><button class="button small" data-action="assistant-example" data-question="Explain the faculty workload.">Faculty workload</button></div></section><section class="panel panel-body section-spacer"><div id="assistant-messages" class="assistant-messages" aria-live="polite">${a.messages.map(assistantMessage).join('')||'<p class="inline-help">Try “Compare versions 35 and 36”, “Show late labs in all versions” or “Who is free Monday at 11 AM?”</p>'}</div><form id="assistant-form"><div class="field"><label for="assistant-question">Your question</label><button type="button" class="button small" id="dictate">Voice input · offline</button><span id="speech-note" aria-live="polite"></span><textarea id="assistant-question" rows="3" maxlength="1500" required placeholder="Ask about any version or compare saved plans…"></textarea></div><div class="form-error" id="assistant-error" role="alert"></div><div class="button-row section-spacer"><button class="button primary" type="submit" ${a.busy?'disabled':''}>${a.busy?'Checking…':'Ask assistant'}</button><button class="button" type="button" data-action="assistant-clear">Clear conversation</button></div></form></section>`;
 }
 function assistantMessage(m){
  return `<article class="assistant-message ${m.role}"><strong>${m.role==='user'?'You':m.mode==='qwen'?'Qwen explanation':'Local timetable checks'}</strong>${m.scope?`<small>${esc(m.scope)}</small>`:''}<div class="assistant-answer">${esc(m.text)}</div>${m.error?`<p class="form-error">${esc(m.error)}</p>`:''}${m.local?`<details><summary>Verified local checks</summary><div class="assistant-answer">${esc(m.local)}</div></details>`:''}</article>`;
@@ -66,6 +68,8 @@ document.addEventListener('submit',async event=>{
  if(event.target.id!=='assistant-form')return;
  event.preventDefault();const a=assistantState;if(a.busy)return;
  let question=$('#assistant-question').value.trim();
+ try{if(await schedulingCommand(question))return}
+ catch(error){$('#assistant-error').textContent=error.message;return}
  if(/\b(?:tomorrow|today)\b/i.test(question)){
   const now=new Date();
   if(/\btomorrow\b/i.test(question))now.setDate(now.getDate()+1);
@@ -149,3 +153,70 @@ document.addEventListener('click',async e=>{
   mic.start();note.textContent='Listening…';
  }catch(error){note.textContent=error.message;}
 });
+// Only recognized local commands can propose scheduling changes.
+async function schedulingCommand(question){
+ const q=question.trim().replace(/[.?!]+$/,'').replace(/autoclasrrom/ig,'auto classroom');
+ const term=q.match(/\b(20\d\d)\s*[-–/]\s*(\d{4}|\d{2})\s*(?:·\s*)?(odd|even)\b/i);
+ const command=q.replace(term?.[0]||'','').replace(/^(?:please\s+)?(?:for|in|use|open|switch to)\s*[,.:]?\s*/i,'').trim();
+ const generate=/^generate (?:all|every) (?:divisions?|divs?)$/i.test(command);
+ const lock=command.match(/^(?:keep|lock) (SE|TE|BE)(?: unchanged| fixed)?$/i);
+ const early=command.match(/^(?:keep|finish|set|remove) ([a-z0-9]+)(?:'s)? labs? (?:before|by) (?:3:45\s*(?:pm)?|15:45)$/i);
+ const rooms=command.match(/^(?:change|shift|move|set|assign) (.+?)(?: labs?)? (?:to|in) (?:an? |the )?(?:(?:auto(?:matic)?|any|free)\s*)?class?ro{1,2}ms?$/i);
+ const strict=/^(?:keep all labs (?:within|inside) faculty (?:hours|timings?)|enforce strict lab hours|allow lab overtime)$/i.test(command);
+ const project=/^(?:keep|set|reserve) (?:friday (?:afternoon|second half) for (?:te|third year) (?:mini )?projects?|(?:te|third year) (?:mini )?projects? (?:on )?friday (?:afternoon|second half))$/i.test(command);
+ const reset=/^reset (?:term|scheduling) rules$/i.test(command);
+ const rules=/^show (?:term|scheduling) rules$/i.test(command);
+ if(!(generate||lock||early||rooms||strict||project||reset||rules||(term&&!command)))return false;
+ const data=await api('/api/academic-terms');
+ if(term){
+  const year=Number(term[1]),end=year+1;
+  if(!String(end).endsWith(term[2]))throw Error('Enter consecutive academic years.');
+  const season=term[3].toLowerCase()==='odd'?'Odd':'Even';
+  const label=year+'–'+end+' · '+season;
+  if(label!==data.active){
+   if(!confirm((data.names.includes(label)?'Open ':'Create an empty term and open ')+label+'?'+(command?' Review the instruction after switching.':'')))return true;
+   await api('/api/academic-terms/switch',jsonOptions('POST',{year:year+'–'+end,season,revision:state.revision}));
+   sessionStorage.setItem('termDraft',command);
+   location.reload();return true;
+  }
+ }
+ const c=structuredClone(state.config),s=c.settings;
+ if(generate||lock||project){
+  const year=lock?{SE:2,TE:3,BE:4}[lock[1].toUpperCase()]:0;
+  const ids=c.groups.filter(g=>Math.ceil(g.semester/2)!==year).map(g=>g.id);
+  if(lock&&ids.length===c.groups.length)throw Error('No matching year to lock.');
+  if(project&&!c.offerings.some(o=>o.projects===1&&!o.teacher_id&&c.groups.some(g=>g.id===o.group_id&&[5,6].includes(g.semester))))throw Error('Add an independent TE mini project in Academic setup first.');
+  generationModal(ids);return true;
+ }
+ let description='';
+ if(rooms){
+  const name=rooms[1].toLowerCase();
+  const matches=c.subjects.filter(x=>[x.name.toLowerCase(),x.code.toLowerCase()].includes(name)||(name==='ps'&&(/^(professional skills?)( lab)?$/i.test(x.name)||x.code==='2996511')));
+  if(matches.length!==1)throw Error('Use a unique subject code from '+data.active+'.');
+  const subject=matches[0],n=c.offerings.filter(o=>o.subject_id===subject.id&&o.labs).length;
+  if(!n)throw Error('No assigned labs for '+subject.name+' in '+data.active+'.');
+  s.practical_classroom_codes=[...new Set([...s.practical_classroom_codes,subject.code])];
+  description='Use automatic eligible classrooms for '+n+' '+subject.name+' lab assignments, overriding fixed lab rooms.';
+ }else if(early){
+  const t=c.teachers.find(t=>t.short_code?.toUpperCase()===early[1].toUpperCase());
+  if(!t)throw Error('Unknown faculty code. Check Academic setup.');
+  const remove=/^remove/i.test(command);
+  s.early_lab_faculty=s.early_lab_faculty.filter(id=>id!==t.id);
+  if(!remove)s.early_lab_faculty.push(t.id);
+  description=(remove?'Remove':'Require')+' a 3:45 pm lab finish for '+t.name+'.';
+ }else if(strict){
+  s.strict_lab_hours=!/^allow/i.test(command);
+  description=s.strict_lab_hours?'Require all labs inside faculty hours. This may make generation infeasible.':'Restore the usual lab timing allowance.';
+ }else if(reset){
+  s.strict_lab_hours=false;s.early_lab_faculty=[];s.practical_classroom_codes=[];
+  description='Clear extra lab rules. Version 36 defaults still apply when enabled.';
+ }else{
+  alert(data.active+'\nExtra automatic classrooms: '+(s.practical_classroom_codes.join(', ')||'none')+'\nLabs by 3:45 pm: '+(c.teachers.filter(t=>s.early_lab_faculty.includes(t.id)).map(t=>t.name).join(', ')||'none')+'\nStrict lab hours: '+(s.strict_lab_hours?'yes':'no')+'\nVersion 36 includes automatic PS classrooms and independent four-hour TE projects on Friday afternoon.');
+  return true;
+ }
+ if(confirm(data.active+'\n'+description+'\nSave for future generation? Saved timetables stay unchanged.')){
+  if(JSON.stringify(c.settings)!==JSON.stringify(state.config.settings))await saveConfig(c);
+  render();toast('Rule saved for '+data.active+'. Generate All Divisions to apply.');
+ }
+ return true;
+}

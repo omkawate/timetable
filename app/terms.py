@@ -42,6 +42,8 @@ def switch(year, season, revision):
             target=json.loads(saved[0])
         else:
             target=json.loads(json.dumps(current))
+            for key in ('early_lab_faculty','strict_lab_hours','practical_classroom_codes'):
+                target['settings'].pop(key,None)
             target['subjects']=[];target['offerings']=[];target['elective_sets']=[]
             target['settings']['combined_electives']=[]
             target['settings']['combined_elective_students']={}

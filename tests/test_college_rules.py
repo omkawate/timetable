@@ -91,3 +91,33 @@ def test_version36_faculty_hours(database):
             assert (teacher.departure,finish) == ('17:00','17:45')
             late.append((entry['day'],teacher.short_code))
     assert sorted(late) == [(0,'RJ'),(1,'RJ'),(2,'JRG'),(3,'NYM')]
+
+
+def test_coordinated_generation(database):
+    from fastapi import HTTPException
+    request=dict(time_limit=20,coordinated=True,fast_search=True,revision=database['revision'])
+    full=main.generate_timetable(main.GenerateRequest(**request))
+    assert len(full['result']['scope']['scheduled_group_ids'])==8
+    partial=main.generate_timetable(main.GenerateRequest(**request,group_ids=['g4']))
+    assert partial['result']['status']=='feasible'
+    assert not analyze(partial)['hard_conflicts']
+    assert partial['result']['scope']['locked_sessions']==240
+    with pytest.raises(HTTPException) as exc:
+        main.generate_timetable(main.GenerateRequest(**request,group_ids=['g4'],continue_latest=False))
+    assert exc.value.status_code==409
+
+
+def test_term_rules(database):
+    from app import terms
+    config=main.Configuration(**database['configuration'])
+    t=next(x for x in config.teachers if x.short_code=='RVB')
+    config.settings.early_lab_faculty=[t.id]
+    config.settings.strict_lab_hours=True
+    config.settings.practical_classroom_codes=['2996511']
+    assert not teacher_available(config,t,'lab','15:45','17:45')
+    revision=storage.save_config(config.model_dump(),database['revision'])
+    terms.switch('2027–2028','Odd',revision)
+    new=storage.get_config()
+    assert not any(new['configuration']['settings'][k] for k in ('early_lab_faculty','strict_lab_hours','practical_classroom_codes'))
+    terms.switch('2026–2027','Even',new['revision'])
+    assert storage.get_config()['configuration']['settings']['early_lab_faculty']==[t.id]

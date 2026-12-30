@@ -72,8 +72,12 @@ def save_config(config, expected_revision):
             updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')''', (json.dumps(config), current+1))
     return current+1
 
-def save_generation(name, revision, config, result):
+def save_generation(name, revision, config, result,require_current=False):
     with connect() as db:
+        if require_current:
+            db.execute('BEGIN IMMEDIATE')
+            if db.execute('SELECT revision FROM configuration WHERE id=1').fetchone()[0]!=revision:
+                raise RevisionConflict('The term or academic data changed during generation. Reload and retry.')
         cursor = db.execute('INSERT INTO generations(name,config_revision,config,result,academic_term) VALUES(?,?,?,?,?)',
                             (name, revision, json.dumps(config), json.dumps(result), db.execute("SELECT name FROM active_term WHERE id=1").fetchone()[0]))
         return cursor.lastrowid

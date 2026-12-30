@@ -208,7 +208,10 @@ def repair(record, protected=(), focus=(), seconds=6, allow_te=True, only_group=
 
 def snapshot_key(record):
     import hashlib,json
-    payload=[record['config'],record['result']['entries']]
+    settings=dict(record['config']['settings'])
+    for key in ('fast_search','early_lab_faculty','strict_lab_hours'):
+        if not settings.get(key):settings.pop(key,None)
+    payload=[dict(record['config'],settings=settings),record['result']['entries']]
     return hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()
 
 

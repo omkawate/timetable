@@ -171,6 +171,11 @@ def teacher_available(config,teacher,kind,start,end):
     from .calendar import minutes
     if teacher is None:return True
     allowance=config.settings.lab_availability_allowance_minutes if kind=='lab' else 0
+    if kind=='lab':
+        if config.settings.strict_lab_hours and (start<teacher.arrival or end>teacher.departure):
+            return False
+        if teacher.id in config.settings.early_lab_faculty and end>'15:45':
+            return False
     if config.settings.college_rules and kind=='lab':
         from .college import STRICT
         code=(teacher.short_code or '').upper()

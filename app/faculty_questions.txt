@@ -1,0 +1,1008 @@
+[late]
+Identify labs exceeding faculty hours on Tuesday?
+Count labs beyond working hours in version 30?
+Are there lab timing exceptions on Friday?
+Count labs beyond working hours on Wednesday?
+List labs outside staff timing in version 35?
+Which practicals start before arrival in version 34?
+List labs outside staff timing on Friday?
+Who stays late for lab duty in version 33?
+Count labs beyond working hours in version 34?
+Which practicals start before arrival on Wednesday?
+Audit practical overtime in version 30?
+Who stays late for lab duty in version 31?
+Which practicals start before arrival in version 29?
+List labs outside staff timing on Monday?
+List labs outside staff timing in version 31?
+Which lab bookings fall outside the assigned shift in version 30?
+Audit practical overtime on Thursday?
+Count labs beyond working hours on Tuesday?
+Which practicals start before arrival on Friday?
+Which labs end after departure on Tuesday?
+Which lab bookings fall outside the assigned shift on Thursday?
+Identify labs exceeding faculty hours on Monday?
+Which lab bookings fall outside the assigned shift on Tuesday?
+Audit practical overtime in version 29?
+Which labs end after departure in version 35?
+Are there lab timing exceptions on Tuesday?
+Which lab bookings fall outside the assigned shift on Monday?
+Audit practical overtime in version 33?
+Check practicals against duty hours in version 32?
+Audit practical overtime in version 34?
+Are there lab timing exceptions in version 29?
+Which lab bookings fall outside the assigned shift in version 32?
+Who stays late for lab duty on Monday?
+Are there lab timing exceptions on Wednesday?
+Which labs end after departure in version 29?
+Who stays late for lab duty on Friday?
+Audit practical overtime on Tuesday?
+List labs outside staff timing on Wednesday?
+Count labs beyond working hours in version 29?
+List labs outside staff timing in version 34?
+Check practicals against duty hours in version 34?
+Which practicals start before arrival in version 35?
+Which labs end after departure in version 33?
+Count labs beyond working hours in version 35?
+List labs outside staff timing in version 32?
+Which lab bookings fall outside the assigned shift in version 29?
+Which lab bookings fall outside the assigned shift in version 33?
+Audit practical overtime on Friday?
+Which lab bookings fall outside the assigned shift in version 31?
+Which labs end after departure in version 36?
+Who stays late for lab duty in version 34?
+Are there lab timing exceptions on Thursday?
+List labs outside staff timing on Tuesday?
+List labs outside staff timing in version 29?
+Identify labs exceeding faculty hours in version 35?
+Which labs end after departure in version 30?
+Who stays late for lab duty in version 36?
+Are there lab timing exceptions in version 30?
+Check practicals against duty hours on Friday?
+Check practicals against duty hours on Wednesday?
+List labs outside staff timing in version 30?
+Are there lab timing exceptions in version 35?
+Which lab bookings fall outside the assigned shift on Wednesday?
+List labs outside staff timing in version 36?
+List labs outside staff timing in version 33?
+Who stays late for lab duty on Thursday?
+Identify labs exceeding faculty hours in version 31?
+Audit practical overtime in version 31?
+Which practicals start before arrival on Tuesday?
+Which labs end after departure in version 34?
+Which practicals start before arrival in version 33?
+Which practicals start before arrival in version 36?
+Check practicals against duty hours in version 30?
+Which labs end after departure in version 31?
+Check practicals against duty hours on Thursday?
+Are there lab timing exceptions in version 31?
+Audit practical overtime on Wednesday?
+Check practicals against duty hours in version 33?
+Check practicals against duty hours in version 35?
+Count labs beyond working hours on Monday?
+Count labs beyond working hours on Friday?
+Are there lab timing exceptions in version 33?
+Identify labs exceeding faculty hours in version 30?
+List labs outside staff timing on Thursday?
+Count labs beyond working hours in version 36?
+Who stays late for lab duty on Wednesday?
+Count labs beyond working hours in version 32?
+Which labs end after departure in version 32?
+Which practicals start before arrival in version 30?
+Identify labs exceeding faculty hours in version 32?
+Which practicals start before arrival on Monday?
+Identify labs exceeding faculty hours in version 29?
+Who stays late for lab duty on Tuesday?
+Which labs end after departure on Friday?
+Are there lab timing exceptions in version 34?
+Which practicals start before arrival in version 31?
+Which lab bookings fall outside the assigned shift in version 35?
+Check practicals against duty hours in version 29?
+Audit practical overtime in version 32?
+Audit practical overtime in version 35?
+Who stays late for lab duty in version 29?
+Which lab bookings fall outside the assigned shift on Friday?
+Check practicals against duty hours on Monday?
+Which lab bookings fall outside the assigned shift in version 34?
+Count labs beyond working hours on Thursday?
+Who stays late for lab duty in version 30?
+Check practicals against duty hours on Tuesday?
+Are there lab timing exceptions in version 32?
+Check practicals against duty hours in version 31?
+Identify labs exceeding faculty hours on Friday?
+Who stays late for lab duty in version 32?
+Count labs beyond working hours in version 33?
+Which labs end after departure on Wednesday?
+Are there lab timing exceptions on Monday?
+Identify labs exceeding faculty hours in version 34?
+Which practicals start before arrival on Thursday?
+Audit practical overtime on Monday?
+Identify labs exceeding faculty hours in version 33?
+Who stays late for lab duty in version 35?
+Which labs end after departure on Thursday?
+Identify labs exceeding faculty hours on Wednesday?
+Which labs end after departure on Monday?
+Identify labs exceeding faculty hours on Thursday?
+Which practicals start before arrival in version 32?
+Count labs beyond working hours in version 31?
+[free]
+Show vacant classrooms on Thursday at 12:00?
+Who can take a substitute lecture on Thursday at 15:45?
+Find unused teaching rooms on Thursday at 09:45?
+Which staff are not teaching on Tuesday at 14:45?
+Which professors are available on Monday at 10:00?
+Find unused teaching rooms on Wednesday at 09:00?
+Which staff are not teaching on Tuesday at 13:45?
+List unoccupied laboratories on Monday at 11:00?
+Find unused teaching rooms on Wednesday at 16:45?
+List available faculty on Wednesday at 09:45?
+Show vacant classrooms on Monday at 11:00?
+Who has a free period on Friday at 10:00?
+Which labs are empty on Thursday at 15:45?
+Who has a free period on Monday at 09:45?
+Which professors are available on Thursday at 09:00?
+Who has a free period on Monday at 10:00?
+Which professors are available on Tuesday at 09:45?
+Which professors are available on Wednesday at 09:00?
+Who has a free period on Thursday at 09:45?
+List available faculty on Friday at 09:00?
+Show vacant classrooms on Monday at 10:00?
+Show vacant classrooms on Friday at 11:00?
+Find unused teaching rooms on Friday at 09:00?
+Find unused teaching rooms on Thursday at 09:00?
+Which labs are empty on Thursday at 16:45?
+Who can take a substitute lecture on Wednesday at 14:45?
+Who has a free period on Tuesday at 09:45?
+Show vacant classrooms on Friday at 10:00?
+Which staff are not teaching on Friday at 14:45?
+Which professors are available on Friday at 09:45?
+Find free rooms and faculty on Tuesday at 15:45?
+Which professors are available on Monday at 09:45?
+Who can take a substitute lecture on Tuesday at 16:45?
+Which labs are empty on Wednesday at 16:45?
+List unoccupied laboratories on Monday at 13:45?
+List available faculty on Thursday at 09:45?
+Show vacant classrooms on Wednesday at 12:00?
+Which labs are empty on Tuesday at 15:45?
+List unoccupied laboratories on Tuesday at 11:00?
+Find free rooms and faculty on Thursday at 13:45?
+Find free rooms and faculty on Tuesday at 14:45?
+Which staff are not teaching on Thursday at 13:45?
+Show vacant classrooms on Wednesday at 11:00?
+Which professors are available on Thursday at 09:45?
+List unoccupied laboratories on Wednesday at 12:00?
+Which labs are empty on Friday at 16:45?
+Which labs are empty on Tuesday at 16:45?
+List available faculty on Monday at 09:00?
+Who can take a substitute lecture on Tuesday at 14:45?
+Find free rooms and faculty on Thursday at 14:45?
+Which labs are empty on Friday at 15:45?
+List available faculty on Monday at 09:45?
+Who can take a substitute lecture on Friday at 15:45?
+Show vacant classrooms on Thursday at 10:00?
+List unoccupied laboratories on Friday at 12:00?
+Find unused teaching rooms on Monday at 16:45?
+Find unused teaching rooms on Friday at 16:45?
+Find free rooms and faculty on Tuesday at 13:45?
+List available faculty on Thursday at 09:00?
+Find free rooms and faculty on Wednesday at 14:45?
+Who can take a substitute lecture on Monday at 14:45?
+Find unused teaching rooms on Thursday at 16:45?
+Show vacant classrooms on Friday at 12:00?
+Find free rooms and faculty on Monday at 15:45?
+Find unused teaching rooms on Tuesday at 09:00?
+Which professors are available on Monday at 09:00?
+Find free rooms and faculty on Wednesday at 13:45?
+Which labs are empty on Wednesday at 09:00?
+Who can take a substitute lecture on Monday at 15:45?
+Find free rooms and faculty on Monday at 14:45?
+Who has a free period on Tuesday at 11:00?
+Which professors are available on Tuesday at 10:00?
+Which staff are not teaching on Friday at 13:45?
+Find free rooms and faculty on Friday at 14:45?
+List unoccupied laboratories on Thursday at 11:00?
+Which professors are available on Wednesday at 09:45?
+Find unused teaching rooms on Monday at 09:00?
+Who can take a substitute lecture on Tuesday at 15:45?
+List available faculty on Friday at 09:45?
+Who has a free period on Wednesday at 09:45?
+List unoccupied laboratories on Wednesday at 11:00?
+Who can take a substitute lecture on Thursday at 14:45?
+Show vacant classrooms on Thursday at 11:00?
+Which labs are empty on Monday at 15:45?
+Which staff are not teaching on Monday at 13:45?
+Show vacant classrooms on Tuesday at 10:00?
+List unoccupied laboratories on Friday at 11:00?
+Which labs are empty on Thursday at 09:00?
+Who has a free period on Thursday at 11:00?
+Find unused teaching rooms on Friday at 09:45?
+Find free rooms and faculty on Friday at 13:45?
+Which professors are available on Wednesday at 10:00?
+Which staff are not teaching on Monday at 12:00?
+Who has a free period on Wednesday at 10:00?
+Which staff are not teaching on Friday at 12:00?
+Who has a free period on Wednesday at 11:00?
+List unoccupied laboratories on Thursday at 12:00?
+Show vacant classrooms on Tuesday at 11:00?
+Who has a free period on Thursday at 10:00?
+List available faculty on Friday at 10:00?
+List unoccupied laboratories on Friday at 13:45?
+Which professors are available on Friday at 09:00?
+Which staff are not teaching on Tuesday at 12:00?
+Who can take a substitute lecture on Friday at 14:45?
+Find free rooms and faculty on Monday at 13:45?
+Which staff are not teaching on Wednesday at 13:45?
+Who has a free period on Tuesday at 10:00?
+Show vacant classrooms on Wednesday at 10:00?
+Find unused teaching rooms on Tuesday at 16:45?
+Which labs are empty on Wednesday at 15:45?
+List unoccupied laboratories on Thursday at 13:45?
+List available faculty on Tuesday at 09:45?
+Which staff are not teaching on Thursday at 12:00?
+List available faculty on Tuesday at 09:00?
+List available faculty on Wednesday at 09:00?
+Who can take a substitute lecture on Wednesday at 16:45?
+Which labs are empty on Monday at 16:45?
+Who has a free period on Friday at 09:45?
+List unoccupied laboratories on Tuesday at 12:00?
+Which staff are not teaching on Monday at 14:45?
+Who can take a substitute lecture on Wednesday at 15:45?
+Which professors are available on Tuesday at 09:00?
+List unoccupied laboratories on Monday at 12:00?
+List available faculty on Monday at 10:00?
+Which staff are not teaching on Wednesday at 12:00?
+[load]
+Show the workload by lecture and lab for JSP?
+Break down the teaching load of AAD?
+Calculate teaching hours for GMA?
+How many hours per week does this professor teach — AAD?
+Count teaching periods assigned to ADM?
+Break down the teaching load of JSP?
+Show practical and theory hours for HAK?
+List weekly workload totals for PMN?
+Calculate teaching hours for PMN?
+Show practical and theory hours for SUK?
+Count teaching periods assigned to DPK?
+Break down the teaching load of RJ?
+Explain the total weekly hours of KAJ?
+How many hours per week does this professor teach — RJ?
+Which subjects contribute to the workload of GMA?
+Explain the total weekly hours of JSP?
+Show practical and theory hours for JSP?
+Show practical and theory hours for AAD?
+Explain the total weekly hours of ADM?
+Show practical and theory hours for KAJ?
+Compute scheduled teaching time for DPK?
+Which subjects contribute to the workload of DPK?
+Show the workload by lecture and lab for RJ?
+Calculate teaching hours for KAJ?
+Calculate teaching hours for NYM?
+Break down the teaching load of GMA?
+List weekly workload totals for RVB?
+How many hours per week does this professor teach — PMN?
+List weekly workload totals for DPK?
+Show practical and theory hours for VGK?
+Explain the total weekly hours of SUK?
+Show the workload by lecture and lab for JRG?
+Which subjects contribute to the workload of KPR?
+List weekly workload totals for KAJ?
+Count teaching periods assigned to AAD?
+Calculate teaching hours for AAD?
+Count teaching periods assigned to KAJ?
+Compute scheduled teaching time for JRG?
+Which subjects contribute to the workload of RVB?
+Show the workload by lecture and lab for AAD?
+Show the workload by lecture and lab for SUK?
+How many hours per week does this professor teach — VGK?
+Show practical and theory hours for ADM?
+Explain the total weekly hours of SK?
+Compute scheduled teaching time for VGK?
+Show the workload by lecture and lab for DPK?
+Show the workload by lecture and lab for KAJ?
+Break down the teaching load of HAK?
+Calculate teaching hours for HAK?
+Show practical and theory hours for PMN?
+Which subjects contribute to the workload of AAD?
+How many hours per week does this professor teach — KAJ?
+Explain the total weekly hours of KPR?
+Show the workload by lecture and lab for VGK?
+Explain the total weekly hours of HAK?
+Break down the teaching load of KPR?
+Show the workload by lecture and lab for KPR?
+Break down the teaching load of JRG?
+Compute scheduled teaching time for JSP?
+How many hours per week does this professor teach — NYM?
+Which subjects contribute to the workload of HAK?
+Compute scheduled teaching time for GMA?
+Break down the teaching load of NYM?
+Compute scheduled teaching time for RVB?
+Show practical and theory hours for DPK?
+Compute scheduled teaching time for PMN?
+How many hours per week does this professor teach — HAK?
+Explain the total weekly hours of RVB?
+How many hours per week does this professor teach — KPR?
+Break down the teaching load of VGK?
+Calculate teaching hours for VGK?
+Explain the total weekly hours of NYM?
+Compute scheduled teaching time for ADM?
+Show the workload by lecture and lab for HAK?
+Calculate teaching hours for RJ?
+List weekly workload totals for RJ?
+List weekly workload totals for SUK?
+Show the workload by lecture and lab for ADM?
+Compute scheduled teaching time for SK?
+Show practical and theory hours for GMA?
+Count teaching periods assigned to SK?
+Break down the teaching load of PMN?
+Compute scheduled teaching time for HAK?
+Show practical and theory hours for SK?
+Which subjects contribute to the workload of ADM?
+Break down the teaching load of KAJ?
+Show practical and theory hours for RVB?
+Explain the total weekly hours of VGK?
+Count teaching periods assigned to KPR?
+Which subjects contribute to the workload of JSP?
+Explain the total weekly hours of DPK?
+How many hours per week does this professor teach — SUK?
+Calculate teaching hours for KPR?
+Count teaching periods assigned to RVB?
+List weekly workload totals for ADM?
+List weekly workload totals for SK?
+List weekly workload totals for GMA?
+List weekly workload totals for VGK?
+Calculate teaching hours for RVB?
+Which subjects contribute to the workload of SUK?
+Count teaching periods assigned to SUK?
+Explain the total weekly hours of AAD?
+How many hours per week does this professor teach — DPK?
+Which subjects contribute to the workload of KAJ?
+How many hours per week does this professor teach — JRG?
+Count teaching periods assigned to HAK?
+Count teaching periods assigned to JSP?
+Count teaching periods assigned to RJ?
+How many hours per week does this professor teach — ADM?
+How many hours per week does this professor teach — JSP?
+List weekly workload totals for JSP?
+Calculate teaching hours for JSP?
+Compute scheduled teaching time for SUK?
+Count teaching periods assigned to VGK?
+Count teaching periods assigned to NYM?
+Calculate teaching hours for ADM?
+Which subjects contribute to the workload of VGK?
+Show the workload by lecture and lab for SK?
+Compute scheduled teaching time for KAJ?
+Break down the teaching load of ADM?
+List weekly workload totals for JRG?
+Break down the teaching load of SUK?
+Calculate teaching hours for JRG?
+Show the workload by lecture and lab for NYM?
+Which subjects contribute to the workload of SK?
+[move]
+Move practicals closer to lunch on Wednesday?
+Reduce lab overtime without moving lectures in version 30?
+Can we reschedule late labs on Tuesday?
+Move practicals closer to lunch in version 32?
+Find alternative slots for practicals in version 35?
+Move practicals closer to lunch in version 33?
+Reschedule lab bookings while keeping projects fixed on Friday?
+Suggest changes to lab allocations on Wednesday?
+How can I move labs without clashes in version 30?
+Reduce lab overtime without moving lectures on Wednesday?
+Find alternative slots for practicals in version 30?
+How can I move labs without clashes in version 34?
+Suggest a lab swap to reduce overtime on Tuesday?
+Move practicals closer to lunch in version 31?
+Reduce lab overtime without moving lectures on Thursday?
+Suggest a lab swap to reduce overtime in version 34?
+Shift late labs inside faculty hours on Wednesday?
+How can I move labs without clashes in version 32?
+Repair practical timing exceptions on Tuesday?
+Suggest changes to lab allocations on Friday?
+Shift late labs inside faculty hours on Friday?
+How can I move labs without clashes on Tuesday?
+Shift late labs inside faculty hours in version 29?
+Suggest changes to lab allocations in version 32?
+Suggest a lab swap to reduce overtime in version 33?
+Move practicals closer to lunch in version 34?
+Repair practical timing exceptions on Friday?
+Reduce lab overtime without moving lectures in version 31?
+Reduce lab overtime without moving lectures in version 29?
+Suggest changes to lab allocations on Tuesday?
+Reschedule lab bookings while keeping projects fixed in version 34?
+Can we reschedule late labs on Thursday?
+How can I move labs without clashes on Thursday?
+Repair practical timing exceptions on Wednesday?
+Can we reschedule late labs in version 34?
+Find alternative slots for practicals in version 33?
+Reschedule lab bookings while keeping projects fixed in version 29?
+Reduce lab overtime without moving lectures in version 34?
+Find alternative slots for practicals in version 29?
+Reduce lab overtime without moving lectures in version 32?
+Suggest changes to lab allocations in version 30?
+Move practicals closer to lunch on Thursday?
+Reschedule lab bookings while keeping projects fixed in version 30?
+Reschedule lab bookings while keeping projects fixed in version 31?
+Suggest a lab swap to reduce overtime in version 35?
+Suggest changes to lab allocations on Thursday?
+Repair practical timing exceptions on Thursday?
+Repair practical timing exceptions in version 34?
+Reduce lab overtime without moving lectures on Monday?
+Can we reschedule late labs in version 35?
+Suggest a lab swap to reduce overtime in version 31?
+Shift late labs inside faculty hours in version 33?
+Suggest a lab swap to reduce overtime on Thursday?
+Shift late labs inside faculty hours in version 35?
+Reschedule lab bookings while keeping projects fixed on Monday?
+Suggest a lab swap to reduce overtime in version 36?
+Repair practical timing exceptions on Monday?
+How can I move labs without clashes in version 29?
+Reschedule lab bookings while keeping projects fixed in version 32?
+Repair practical timing exceptions in version 30?
+Find alternative slots for practicals in version 32?
+Suggest changes to lab allocations in version 31?
+Find alternative slots for practicals on Friday?
+How can I move labs without clashes in version 31?
+Reschedule lab bookings while keeping projects fixed on Wednesday?
+Can we reschedule late labs on Monday?
+Suggest changes to lab allocations on Monday?
+Can we reschedule late labs on Wednesday?
+Move practicals closer to lunch in version 36?
+Suggest changes to lab allocations in version 29?
+Can we reschedule late labs in version 32?
+Find alternative slots for practicals on Monday?
+Suggest changes to lab allocations in version 35?
+Reschedule lab bookings while keeping projects fixed on Thursday?
+How can I move labs without clashes in version 35?
+Reschedule lab bookings while keeping projects fixed in version 35?
+Suggest changes to lab allocations in version 34?
+Can we reschedule late labs on Friday?
+How can I move labs without clashes on Monday?
+Suggest a lab swap to reduce overtime in version 29?
+Reduce lab overtime without moving lectures on Friday?
+Repair practical timing exceptions in version 31?
+Move practicals closer to lunch on Friday?
+Shift late labs inside faculty hours in version 32?
+Suggest changes to lab allocations in version 33?
+Suggest a lab swap to reduce overtime on Wednesday?
+Move practicals closer to lunch on Monday?
+Shift late labs inside faculty hours in version 31?
+Can we reschedule late labs in version 30?
+Find alternative slots for practicals on Wednesday?
+Suggest a lab swap to reduce overtime in version 30?
+How can I move labs without clashes in version 33?
+Can we reschedule late labs in version 36?
+Find alternative slots for practicals in version 34?
+Find alternative slots for practicals on Tuesday?
+Shift late labs inside faculty hours in version 34?
+Repair practical timing exceptions in version 29?
+Suggest a lab swap to reduce overtime in version 32?
+Shift late labs inside faculty hours on Tuesday?
+Find alternative slots for practicals in version 36?
+Shift late labs inside faculty hours on Thursday?
+Reschedule lab bookings while keeping projects fixed on Tuesday?
+Shift late labs inside faculty hours in version 30?
+Move practicals closer to lunch in version 29?
+Repair practical timing exceptions in version 32?
+Reduce lab overtime without moving lectures in version 35?
+Shift late labs inside faculty hours in version 36?
+Repair practical timing exceptions in version 33?
+Find alternative slots for practicals in version 31?
+Can we reschedule late labs in version 33?
+Reschedule lab bookings while keeping projects fixed in version 33?
+Reduce lab overtime without moving lectures on Tuesday?
+Move practicals closer to lunch on Tuesday?
+How can I move labs without clashes on Friday?
+Can we reschedule late labs in version 31?
+Repair practical timing exceptions in version 35?
+Reduce lab overtime without moving lectures in version 33?
+Can we reschedule late labs in version 29?
+Shift late labs inside faculty hours on Monday?
+Move practicals closer to lunch in version 30?
+Suggest a lab swap to reduce overtime on Monday?
+Suggest a lab swap to reduce overtime on Friday?
+Move practicals closer to lunch in version 35?
+Find alternative slots for practicals on Thursday?
+How can I move labs without clashes on Wednesday?
+[arrival]
+Evaluate a new start time of 09:00 for PMN?
+What happens when GMA begins duty at 09:45?
+Test a change in arrival to 13:45 for SK?
+Would an arrival at 14:45 work for HAK?
+What happens when PMN begins duty at 09:45?
+Evaluate a new start time of 15:45 for HAK?
+What if AAD comes at 13:45?
+Which classes are affected if SUK starts at 12:00?
+Check the impact if RJ reports at 12:00?
+Which classes are affected if KAJ starts at 11:00?
+Evaluate a new start time of 16:45 for RVB?
+Test a change in arrival to 12:00 for KAJ?
+What happens when JRG begins duty at 10:00?
+Check the impact if SK reports at 14:45?
+Preview arrival at 09:45 for NYM?
+Would an arrival at 16:45 work for RVB?
+Preview arrival at 10:00 for HAK?
+What happens when KAJ begins duty at 09:00?
+What happens when ADM begins duty at 09:00?
+Evaluate a new start time of 09:00 for GMA?
+Evaluate a new start time of 16:45 for SK?
+Would an arrival at 14:45 work for AAD?
+Preview arrival at 09:45 for GMA?
+Which classes are affected if JSP starts at 11:00?
+Evaluate a new start time of 15:45 for KAJ?
+What if SK comes at 15:45?
+Check the impact if VGK reports at 13:45?
+Check the impact if KPR reports at 12:00?
+What if KAJ comes at 14:45?
+Test a change in arrival to 12:00 for ADM?
+What if JSP comes at 13:45?
+If KAJ arrives at 16:45 which labs need rescheduling?
+If GMA arrives at 09:00 which labs need rescheduling?
+What if DPK comes at 14:45?
+Would an arrival at 15:45 work for DPK?
+If JSP arrives at 16:45 which labs need rescheduling?
+Would an arrival at 15:45 work for VGK?
+Preview arrival at 09:45 for JRG?
+Preview arrival at 10:00 for JSP?
+Check the impact if HAK reports at 12:00?
+Which classes are affected if RJ starts at 10:00?
+Test a change in arrival to 12:00 for VGK?
+Would an arrival at 15:45 work for SUK?
+What if RJ arrives at 09:00?
+Evaluate a new start time of 16:45 for DPK?
+What happens when SK begins duty at 09:45?
+Which classes are affected if HAK starts at 11:00?
+What if VGK arrives at 10:00?
+Evaluate a new start time of 15:45 for VGK?
+Would an arrival at 15:45 work for ADM?
+What if NYM arrives at 09:45?
+Which classes are affected if JRG starts at 10:00?
+Test a change in arrival to 12:00 for HAK?
+What if PMN arrives at 09:00?
+Test a change in arrival to 11:00 for KPR?
+Which classes are affected if VGK starts at 11:00?
+What if RVB comes at 15:45?
+What happens when VGK begins duty at 09:00?
+Check the impact if ADM reports at 13:45?
+If ADM arrives at 16:45 which labs need rescheduling?
+Check the impact if RVB reports at 14:45?
+Test a change in arrival to 11:00 for JRG?
+What happens when DPK begins duty at 09:45?
+If HAK arrives at 16:45 which labs need rescheduling?
+If RVB arrives at 09:00 which labs need rescheduling?
+Evaluate a new start time of 16:45 for SUK?
+Test a change in arrival to 11:00 for RJ?
+What if KPR comes at 13:45?
+Check the impact if JSP reports at 13:45?
+What if VGK comes at 14:45?
+If PMN arrives at 09:45 which labs need rescheduling?
+Which classes are affected if AAD starts at 11:00?
+If SUK arrives at 09:00 which labs need rescheduling?
+Preview arrival at 09:45 for RJ?
+What if KAJ arrives at 10:00?
+What if ADM arrives at 10:00?
+Would an arrival at 14:45 work for JSP?
+Which classes are affected if DPK starts at 12:00?
+If VGK arrives at 16:45 which labs need rescheduling?
+What happens when SUK begins duty at 09:00?
+Test a change in arrival to 12:00 for JSP?
+What if NYM comes at 13:45?
+What happens when JSP begins duty at 09:00?
+What if HAK comes at 13:45?
+What if ADM comes at 14:45?
+Preview arrival at 10:00 for KPR?
+What if HAK arrives at 09:45?
+Preview arrival at 11:00 for ADM?
+Preview arrival at 11:00 for SUK?
+If JRG arrives at 09:45 which labs need rescheduling?
+Evaluate a new start time of 15:45 for JSP?
+Which classes are affected if KPR starts at 10:00?
+Would an arrival at 16:45 work for GMA?
+Preview arrival at 10:00 for KAJ?
+Test a change in arrival to 11:00 for AAD?
+Test a change in arrival to 13:45 for DPK?
+Which classes are affected if NYM starts at 10:00?
+What happens when RVB begins duty at 09:45?
+Evaluate a new start time of 16:45 for ADM?
+What happens when RJ begins duty at 10:00?
+Test a change in arrival to 11:00 for NYM?
+Preview arrival at 11:00 for VGK?
+What if AAD arrives at 09:45?
+Would an arrival at 15:45 work for SK?
+Check the impact if SUK reports at 13:45?
+Check the impact if NYM reports at 12:00?
+Would an arrival at 14:45 work for KPR?
+Test a change in arrival to 13:45 for SUK?
+What if RVB arrives at 09:00?
+Check the impact if KAJ reports at 13:45?
+Would an arrival at 14:45 work for KAJ?
+Preview arrival at 10:00 for AAD?
+What if KPR arrives at 09:45?
+If SK arrives at 09:00 which labs need rescheduling?
+Check the impact if DPK reports at 14:45?
+If DPK arrives at 09:00 which labs need rescheduling?
+What if JRG arrives at 09:00?
+Which classes are affected if ADM starts at 12:00?
+What if JSP arrives at 09:45?
+Which classes are affected if PMN starts at 10:00?
+What if GMA arrives at 09:00?
+Evaluate a new start time of 15:45 for AAD?
+Check the impact if AAD reports at 12:00?
+What if SUK comes at 14:45?
+Preview arrival at 09:45 for PMN?
+[schedule]
+Which batches are taught by AAD?
+Show the schedule for GMA?
+Show the lecture timetable for DPK?
+List the assigned classes of VGK?
+Display the faculty timetable of PMN?
+Find all lab bookings of ADM?
+Show teaching rooms used by ADM?
+Which batches are taught by PMN?
+Show the schedule for RJ?
+List classes in time order for GMA?
+Show the first and last sessions of RJ?
+Find all lab bookings of AAD?
+Display the faculty timetable of VGK?
+Show teaching rooms used by SUK?
+Who teaches alongside KPR?
+Show the lecture timetable for SK?
+List classes in time order for HAK?
+Which batches are taught by JRG?
+Which batches are taught by RJ?
+Show teaching rooms used by VGK?
+Show the schedule for NYM?
+Display the faculty timetable of KAJ?
+Who teaches alongside SK?
+Find all lab bookings of SUK?
+Find all lab bookings of DPK?
+Display the faculty timetable of JSP?
+Show the first and last sessions of JSP?
+Show teaching rooms used by KPR?
+List the assigned classes of GMA?
+Show the schedule for JRG?
+Which batches are taught by DPK?
+Display the faculty timetable of RVB?
+List the assigned classes of HAK?
+Which batches are taught by NYM?
+List the assigned classes of SUK?
+Show the first and last sessions of VGK?
+Show teaching rooms used by RVB?
+List classes in time order for DPK?
+Show the schedule for HAK?
+Who teaches alongside HAK?
+Show the lecture timetable for KAJ?
+Display the faculty timetable of SK?
+Show the schedule for PMN?
+Who teaches alongside DPK?
+Display the faculty timetable of GMA?
+Show the lecture timetable for VGK?
+Show the first and last sessions of GMA?
+Show the lecture timetable for HAK?
+List classes in time order for AAD?
+Which batches are taught by HAK?
+Show teaching rooms used by AAD?
+Show the lecture timetable for ADM?
+Show teaching rooms used by KAJ?
+List classes in time order for RVB?
+Show teaching rooms used by SK?
+List the assigned classes of AAD?
+Find all lab bookings of NYM?
+Show the lecture timetable for SUK?
+Display the faculty timetable of HAK?
+Which batches are taught by ADM?
+Which batches are taught by KAJ?
+Show teaching rooms used by HAK?
+Show the schedule for JSP?
+Show the schedule for KPR?
+Find all lab bookings of RJ?
+Find all lab bookings of HAK?
+Who teaches alongside GMA?
+List the assigned classes of ADM?
+Display the faculty timetable of JRG?
+Show the schedule for ADM?
+Which batches are taught by VGK?
+Show the schedule for KAJ?
+Show teaching rooms used by NYM?
+List classes in time order for KAJ?
+Which batches are taught by SUK?
+Who teaches alongside JSP?
+Find all lab bookings of SK?
+Find all lab bookings of JSP?
+List the assigned classes of KAJ?
+Show the schedule for AAD?
+Who teaches alongside RVB?
+Who teaches alongside ADM?
+Find all lab bookings of VGK?
+List classes in time order for SUK?
+Who teaches alongside SUK?
+Show the first and last sessions of KAJ?
+List classes in time order for JSP?
+Find all lab bookings of KPR?
+Show the first and last sessions of JRG?
+Show the lecture timetable for KPR?
+Show the lecture timetable for JSP?
+List the assigned classes of JRG?
+List classes in time order for PMN?
+Show teaching rooms used by JSP?
+Find all lab bookings of RVB?
+Show the first and last sessions of DPK?
+Display the faculty timetable of DPK?
+Find all lab bookings of KAJ?
+List classes in time order for ADM?
+List the assigned classes of JSP?
+Which batches are taught by JSP?
+Show the schedule for VGK?
+Show the lecture timetable for NYM?
+Show teaching rooms used by DPK?
+List the assigned classes of KPR?
+Who teaches alongside AAD?
+Who teaches alongside VGK?
+Which batches are taught by KPR?
+Show the first and last sessions of ADM?
+Who teaches alongside KAJ?
+Show the lecture timetable for JRG?
+Show the first and last sessions of RVB?
+List the assigned classes of PMN?
+Display the faculty timetable of SUK?
+Show the first and last sessions of SUK?
+Show the lecture timetable for RJ?
+List the assigned classes of RJ?
+Show the schedule for RVB?
+Show the first and last sessions of SK?
+Display the faculty timetable of ADM?
+List classes in time order for SK?
+List classes in time order for VGK?
+Show the lecture timetable for AAD?
+Show the first and last sessions of PMN?
+List the assigned classes of NYM?
+[compare]
+Which version is better between v19 and v32?
+List differences between v23 and v29?
+Which has fewer gaps between v12 and v30?
+List differences between v19 and v29?
+Contrast room changes in v14 and v31?
+Compare teaching schedules in v19 and v33?
+Compare the quality of v21 and v26?
+Contrast room changes in v18 and v31?
+Compare student waiting times in v16 and v34?
+Which timetable has fewer clashes between v20 and v27?
+Compare project allocations in v23 and v35?
+Which timetable has fewer clashes between v22 and v27?
+Which has fewer gaps between v24 and v30?
+Compare teaching schedules in v16 and v33?
+List differences between v12 and v29?
+Which version is better between v23 and v32?
+Compare the quality of v17 and v26?
+Compare teaching schedules in v21 and v33?
+Which version is better between v14 and v32?
+Compare student waiting times in v14 and v34?
+Compare practical timings in v16 and v28?
+Which has fewer gaps between v16 and v30?
+Which timetable has fewer clashes between v12 and v27?
+Compare the quality of v22 and v26?
+Which version is better between v16 and v32?
+Compare the quality of v20 and v26?
+Compare practical timings in v21 and v28?
+List differences between v15 and v29?
+Compare project allocations in v12 and v35?
+Compare project allocations in v16 and v35?
+Compare teaching schedules in v18 and v33?
+Which has fewer gaps between v13 and v30?
+Compare project allocations in v18 and v35?
+Which version is better between v20 and v32?
+Contrast room changes in v15 and v31?
+Compare student waiting times in v23 and v34?
+Compare practical timings in v18 and v28?
+List differences between v18 and v29?
+Compare teaching schedules in v13 and v33?
+Compare student waiting times in v19 and v34?
+Compare student waiting times in v20 and v34?
+Compare teaching schedules in v22 and v33?
+Compare practical timings in v13 and v28?
+Contrast room changes in v12 and v31?
+Compare teaching schedules in v12 and v33?
+Which timetable has fewer clashes between v14 and v27?
+Compare practical timings in v23 and v28?
+Which has fewer gaps between v14 and v30?
+Compare practical timings in v12 and v28?
+Which has fewer gaps between v17 and v30?
+Compare student waiting times in v15 and v34?
+Compare project allocations in v13 and v35?
+List differences between v17 and v29?
+Compare the quality of v24 and v26?
+Which version is better between v13 and v32?
+Compare the quality of v16 and v26?
+Compare project allocations in v19 and v35?
+Which timetable has fewer clashes between v13 and v27?
+Compare the quality of v23 and v26?
+Which timetable has fewer clashes between v21 and v27?
+Compare practical timings in v24 and v28?
+Which version is better between v12 and v32?
+List differences between v21 and v29?
+List differences between v16 and v29?
+Compare practical timings in v22 and v28?
+Contrast room changes in v16 and v31?
+Which version is better between v17 and v32?
+Contrast room changes in v23 and v31?
+Which version is better between v18 and v32?
+List differences between v22 and v29?
+Compare teaching schedules in v15 and v33?
+Compare project allocations in v20 and v35?
+Contrast room changes in v20 and v31?
+Which version is better between v21 and v32?
+Compare student waiting times in v22 and v34?
+Compare practical timings in v17 and v28?
+Which has fewer gaps between v19 and v30?
+Which version is better between v15 and v32?
+Which has fewer gaps between v23 and v30?
+List differences between v13 and v29?
+Compare student waiting times in v21 and v34?
+List differences between v24 and v29?
+Contrast room changes in v21 and v31?
+Compare the quality of v19 and v26?
+Which has fewer gaps between v20 and v30?
+Compare practical timings in v20 and v28?
+Compare project allocations in v21 and v35?
+Compare student waiting times in v13 and v34?
+Compare teaching schedules in v23 and v33?
+Compare teaching schedules in v17 and v33?
+Compare the quality of v18 and v26?
+Compare student waiting times in v12 and v34?
+List differences between v20 and v29?
+Compare the quality of v12 and v26?
+Compare practical timings in v15 and v28?
+Compare project allocations in v22 and v35?
+Compare project allocations in v17 and v35?
+Compare teaching schedules in v14 and v33?
+Compare the quality of v14 and v26?
+Which timetable has fewer clashes between v16 and v27?
+Compare the quality of v15 and v26?
+Contrast room changes in v13 and v31?
+Which timetable has fewer clashes between v18 and v27?
+Which has fewer gaps between v15 and v30?
+Which timetable has fewer clashes between v15 and v27?
+Compare practical timings in v14 and v28?
+Compare student waiting times in v18 and v34?
+Which timetable has fewer clashes between v17 and v27?
+Which version is better between v22 and v32?
+Compare student waiting times in v17 and v34?
+Compare project allocations in v14 and v35?
+Compare the quality of v13 and v26?
+Which has fewer gaps between v22 and v30?
+Which has fewer gaps between v21 and v30?
+List differences between v14 and v29?
+Compare project allocations in v15 and v35?
+Which timetable has fewer clashes between v19 and v27?
+Contrast room changes in v19 and v31?
+Which timetable has fewer clashes between v24 and v27?
+Compare practical timings in v19 and v28?
+Contrast room changes in v22 and v31?
+Which timetable has fewer clashes between v23 and v27?
+Compare teaching schedules in v20 and v33?
+Which has fewer gaps between v18 and v30?
+Contrast room changes in v17 and v31?
+[other]
+Which students have overlapping classes in version 34?
+List resource conflicts in version 35?
+Check for faculty clashes in version 35?
+Check for faculty clashes in version 36?
+Which students have overlapping classes on Tuesday?
+Audit the timetable for collisions on Thursday?
+Which students have overlapping classes in version 31?
+Find any simultaneous teacher bookings in version 31?
+Are professors booked twice in version 30?
+Find any simultaneous teacher bookings in version 32?
+Check for faculty clashes in version 33?
+Audit the timetable for collisions in version 34?
+Check for timetable clashes on Friday?
+Check classroom overlaps on Wednesday?
+Audit the timetable for collisions on Tuesday?
+Find any simultaneous teacher bookings on Monday?
+Check classroom overlaps on Thursday?
+Audit the timetable for collisions in version 33?
+Look for lab double bookings in version 34?
+Check for faculty clashes on Thursday?
+List resource conflicts on Thursday?
+Check classroom overlaps on Tuesday?
+Audit the timetable for collisions in version 29?
+List resource conflicts in version 29?
+Are there conflicting rooms on Thursday?
+List resource conflicts in version 31?
+Look for lab double bookings in version 31?
+Find any simultaneous teacher bookings in version 35?
+Look for lab double bookings in version 32?
+Which students have overlapping classes on Wednesday?
+Check for timetable clashes on Tuesday?
+Find any simultaneous teacher bookings on Wednesday?
+List resource conflicts on Friday?
+Check for timetable clashes in version 29?
+Which students have overlapping classes on Friday?
+Which students have overlapping classes on Thursday?
+List resource conflicts on Tuesday?
+Check for timetable clashes in version 34?
+Which students have overlapping classes in version 36?
+Are professors booked twice on Tuesday?
+Find any simultaneous teacher bookings on Tuesday?
+Check for faculty clashes in version 34?
+Check for faculty clashes in version 29?
+Check for faculty clashes on Tuesday?
+Look for lab double bookings in version 29?
+Are there conflicting rooms in version 35?
+Are professors booked twice in version 31?
+Check for faculty clashes in version 31?
+Check for faculty clashes in version 32?
+Check for timetable clashes in version 32?
+Check for timetable clashes on Wednesday?
+Are professors booked twice on Wednesday?
+Are professors booked twice in version 33?
+Are professors booked twice in version 32?
+Check for timetable clashes on Thursday?
+Check classroom overlaps in version 32?
+List resource conflicts on Monday?
+Find any simultaneous teacher bookings on Friday?
+Are there conflicting rooms in version 29?
+Check for faculty clashes on Friday?
+Audit the timetable for collisions in version 35?
+Are there conflicting rooms in version 36?
+Audit the timetable for collisions in version 36?
+Are there conflicting rooms in version 33?
+Are professors booked twice in version 34?
+Look for lab double bookings on Wednesday?
+Are professors booked twice on Thursday?
+Find any simultaneous teacher bookings on Thursday?
+Find any simultaneous teacher bookings in version 29?
+Are professors booked twice in version 35?
+Audit the timetable for collisions on Wednesday?
+Find any simultaneous teacher bookings in version 33?
+List resource conflicts in version 32?
+Check for timetable clashes on Monday?
+Are there conflicting rooms in version 31?
+Are there conflicting rooms in version 34?
+Are professors booked twice on Friday?
+Check for timetable clashes in version 33?
+Check classroom overlaps in version 30?
+Check classroom overlaps in version 29?
+Look for lab double bookings on Monday?
+Which students have overlapping classes in version 32?
+Look for lab double bookings in version 30?
+Check classroom overlaps in version 33?
+Are there conflicting rooms on Wednesday?
+Look for lab double bookings in version 35?
+Look for lab double bookings on Thursday?
+Check for timetable clashes in version 35?
+Look for lab double bookings in version 33?
+Audit the timetable for collisions in version 30?
+Are professors booked twice in version 29?
+Check for faculty clashes on Wednesday?
+Check classroom overlaps in version 35?
+Audit the timetable for collisions on Monday?
+List resource conflicts in version 34?
+List resource conflicts in version 33?
+Which students have overlapping classes in version 35?
+Check for timetable clashes in version 31?
+Find any simultaneous teacher bookings in version 30?
+Are there conflicting rooms in version 30?
+Are there conflicting rooms on Friday?
+Which students have overlapping classes in version 29?
+Find any simultaneous teacher bookings in version 34?
+Check classroom overlaps on Monday?
+Check for faculty clashes in version 30?
+Look for lab double bookings in version 36?
+Check classroom overlaps in version 31?
+List resource conflicts on Wednesday?
+Check for faculty clashes on Monday?
+Are there conflicting rooms on Tuesday?
+Check classroom overlaps in version 34?
+Check classroom overlaps on Friday?
+Look for lab double bookings on Tuesday?
+Audit the timetable for collisions in version 31?
+Check for timetable clashes in version 30?
+Are there conflicting rooms on Monday?
+Audit the timetable for collisions on Friday?
+Which students have overlapping classes on Monday?
+Audit the timetable for collisions in version 32?
+Which students have overlapping classes in version 30?
+Which students have overlapping classes in version 33?
+Are there conflicting rooms in version 32?
+Look for lab double bookings on Friday?
+Are professors booked twice on Monday?
+List resource conflicts in version 30?

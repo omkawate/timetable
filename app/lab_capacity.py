@@ -26,10 +26,10 @@ def booking_pools(config):
     return pools
 
 
-def conflicts(config):
+def conflicts(config,pools=None):
     periods = config.settings.periods()
     duration = config.settings.lab_slots
-    pools = booking_pools(config)
+    if pools is None:pools=booking_pools(config)
     for rooms, bookings in pools.items():
         for cutoff in sorted({last for last, _, _, _ in bookings}):
             required = 0
@@ -52,7 +52,7 @@ def conflicts(config):
                 break
 
 
-def excluded_lab_starts(config):
+def excluded_lab_starts(config,pools=None):
     """Rule out a start only if booking it leaves too few slots for earlier labs."""
     excluded = defaultdict(set)
     duration = config.settings.lab_slots
@@ -66,7 +66,8 @@ def excluded_lab_starts(config):
                 count += 1
         return count
 
-    for rooms, bookings in booking_pools(config).items():
+    if pools is None:pools=booking_pools(config)
+    for rooms, bookings in pools.items():
         for cutoff in sorted({last for last, _, _, _ in bookings}):
             by_day = defaultdict(set)
             required = 0
@@ -89,15 +90,16 @@ def excluded_lab_starts(config):
     return excluded
 
 
-def faculty_conflicts(config):
+def faculty_conflicts(config,pools=None):
     """Upper bound each faculty member's lab workload after room bottlenecks."""
-    excluded = excluded_lab_starts(config)
+    if pools is None:pools=booking_pools(config)
+    excluded = excluded_lab_starts(config,pools)
     teachers = {t.id: t for t in config.teachers}
     assigned = {o.id: o.teacher_id for o in config.offerings}
     duration = config.settings.lab_slots
     demands = defaultdict(int)
     windows = defaultdict(lambda: defaultdict(set))
-    for bookings in booking_pools(config).values():
+    for bookings in pools.values():
         for _, count, starts, assignment in bookings:
             teacher = assigned[assignment]
             if teacher is None:

@@ -3,8 +3,18 @@ ROOMS = {2: ('705','709','303','809'), 3: ('801','803','809'), 4: ('801','803','
 STRICT = {'GMA','PMN','HAK','VGK','HKV','HV','KNS','KS','KAJ','KJ'}
 
 
+def classroom_labs(config):
+    codes=set(config.settings.practical_classroom_codes)
+    subjects={s.id for s in config.subjects if s.code in codes}
+    for o in config.offerings:
+        if o.labs and o.subject_id in subjects:
+            o.lab_room_type='classroom'
+            o.lab_room_id=None
+
+
 def prepare(config):
     config = config.model_copy(deep=True)
+    classroom_labs(config)
     s = config.settings
     s.college_rules = True
     s.flexible_year_hours = True
@@ -62,10 +72,24 @@ def placement_hint(config, saved):
     if len(lookup) != len(current):
         return None
     previous = keys(saved['config'])
+    # A reassigned course can retain its times only when both mappings are unique.
+    def unique_courses(mapping):
+        courses={}
+        for oid,key in mapping.items():
+            course=key[:3]+key[4:]
+            courses[course]=oid if course not in courses else None
+        return courses
+    old,new=unique_courses(previous),unique_courses(current)
     assignments = {o.id:o for o in config.offerings}
     result = []
     for e in saved['result']['entries']:
-        oid = lookup.get(previous.get(e['offering_id']))
+        key=previous.get(e['offering_id'])
+        oid=lookup.get(key)
+        if key and not oid:
+            course=key[:3]+key[4:]
+            if old.get(course):
+                oid=new.get(course)
         if oid:
-            result.append(dict(e, offering_id=oid, subject_id=assignments[oid].subject_id))
+            result.append(dict(e, offering_id=oid, subject_id=assignments[oid].subject_id,
+                               teacher_id=assignments[oid].teacher_id))
     return result or None

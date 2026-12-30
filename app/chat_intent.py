@@ -13,7 +13,7 @@ EXAMPLES={
 }
 from pathlib import Path
 
-for line in Path(__file__).with_name('chat_training.txt').read_text(encoding='utf-8').splitlines():
+for line in (Path(__file__).with_name('chat_training.txt').read_text(encoding='utf-8')+'\n'+Path(__file__).with_name('faculty_questions.txt').read_text(encoding='utf-8')).splitlines():
     if line.startswith('['):
         label=line.strip('[]')
     elif line.strip():
@@ -28,6 +28,10 @@ def unit(v):
     return {w:n/length for w,n in v.items()}
 @lru_cache(maxsize=1)
 def train():
+    import json
+    weights=Path(__file__).with_name("intent_weights.json")
+    if weights.is_file():
+        return json.loads(weights.read_text(encoding="utf8"))
     model={}
     for label,examples in EXAMPLES.items():
         v=Counter()

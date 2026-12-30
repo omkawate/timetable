@@ -91,7 +91,7 @@ def chat(messages, *, schema=None, limit=4096):
     if schema:
         payload['response_format']={'type':'json_object','schema':schema}
     # Serialize import and chat requests on the single llama.cpp decoding slot.
-    if not _lock.acquire(timeout=90 if schema and limit>256 else 1):
+    if not _lock.acquire(timeout=1 if schema and 'rows' in schema.get('properties',{}) else (90 if schema and limit>256 else 1)):
         raise HTTPException(503,'The previous local AI task is still running. Please retry shortly.')
     try:
         start()
@@ -101,6 +101,14 @@ def chat(messages, *, schema=None, limit=4096):
         return choice['message']['content']
     except (KeyError,IndexError,TypeError,ProtocolError,OSError,ValueError) as exc:
         stop()
+        if schema and 'rows' in schema.get('properties',{}):
+            if isinstance(exc,TimeoutError):
+                reason='Qwen timed out on this section.'
+            elif isinstance(exc,(ProtocolError,OSError)):
+                reason='The local model stopped responding. Check available memory and AI/engine.log.'
+            else:
+                reason='The local engine rejected the request or returned unreadable data. Check AI/engine.log.'
+            raise HTTPException(503,reason) from exc
         raise HTTPException(503,'Local AI could not finish. Check AI/engine.log or use a shorter section.') from exc
     finally:
         _lock.release()

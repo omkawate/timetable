@@ -29,15 +29,17 @@ def preflight(config: Configuration):
     hour = settings.period_minutes/60
     problems = []
     if settings.year_hours:
-        from .lab_capacity import conflicts, faculty_conflicts
-        problems.extend(issue("LAB_WINDOW_CAPACITY", reason, "Review eligible room capacity for these practicals.") for reason in conflicts(config))
-        problems.extend(issue("LAB_FACULTY_CAPACITY", reason, "Review faculty availability and eligible rooms.") for reason in faculty_conflicts(config))
+        from .lab_capacity import conflicts, faculty_conflicts, booking_pools
+        pools=booking_pools(config)
+        problems.extend(issue("LAB_WINDOW_CAPACITY", reason, "Review eligible room capacity for these practicals.") for reason in conflicts(config,pools))
+        problems.extend(issue("LAB_FACULTY_CAPACITY", reason, "Review faculty availability and eligible rooms.") for reason in faculty_conflicts(config,pools))
     from .parallel import elective_problems
     problems.extend(issue('COMBINED_ELECTIVES',p,'Review the combined elective enrollment and matching A/B teaching assignments.') for p in elective_problems(config))
     teacher_slots, unit_slots, room_slots, elective_slots = (defaultdict(int) for _ in range(4))
     subjects = {s.id:s for s in config.subjects}
     groups = {g.id:g for g in config.groups}
     teachers = {t.id:t for t in config.teachers}
+    unit_sessions = defaultdict(int)
     room_demands = defaultdict(int)
     lecture_demand=defaultdict(int)
     counted=set()
@@ -46,6 +48,7 @@ def preflight(config: Configuration):
 
         for unit in affected_units(config,item):
             unit_slots[unit] += total
+            unit_sessions[unit] += item.lectures+item.labs+item.projects+item.tutorials
         group, subject = groups[item.group_id], subjects[item.subject_id]
         if subject.elective and not elective_code(config,item):
             elective_slots[group.department_id, group.semester] += total
@@ -94,7 +97,13 @@ def preflight(config: Configuration):
                                   'Extend availability or reassign subjects.'))
     for group in config.groups:
         year_slots=sum(year_available(settings,group,*periods[p]) for day in range(len(settings.days)) for p in settings.available(day))
+        open_days=sum(any(year_available(settings,group,*periods[p]) for p in settings.available(day))
+                      for day in range(len(settings.days)))
         for unit in student_units(config,group):
+            if unit_slots[unit]>=len(settings.days) and unit_sessions[unit]<open_days:
+                problems.append(issue('DAY_COVERAGE',
+                    f'Semester {group.semester}, Division {group.division} ({unit}) has {unit_slots[unit]} periods in {unit_sessions[unit]} sessions. The attendance rule requires {open_days} days.',
+                    'Check for missing assignments or review the working days. A continuous practical can cover only one day.'))
             if unit_slots[unit] > year_slots:
                 problems.append(issue('DIVISION_LOAD',f'Semester {group.semester}, Division {group.division} ({unit}) needs {unit_slots[unit]} periods; only {year_slots} are available for this academic year.',
                                       'Reduce requirements or extend the college calendar.'))
@@ -124,7 +133,7 @@ def preflight(config: Configuration):
     return problems
 
 
-def generate(config: Configuration, time_limit=20, target_group_ids=None, locked_entries=None, random_seed=None, initial_entries=None, pool_instruction_rooms=True, search_entries=None, reuse_requested=False):
+def generate(config: Configuration, time_limit=20, target_group_ids=None, locked_entries=None, random_seed=None, initial_entries=None, pool_instruction_rooms=True, search_entries=None, reuse_requested=False, progress=None):
     started = time.monotonic()
     config=effective_limits(config)
     all_groups = {g.id:g for g in config.groups}
@@ -148,6 +157,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
         if explanation:
             result['explanation'] = explanation
         return result
+    if progress:progress('Checking faculty availability, room capacity and teaching hours')
     problems = preflight(selected)
     if problems:
         return failed('infeasible',problems)
@@ -183,6 +193,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
     reuse_optimized=bool(verified_hint and initial_entries==verified_hint)
     if initial_entries and (not settings.prefer_parallel_batches or reuse_optimized or reuse_requested):
         from .analytics import analyze
+        if progress:progress('Rechecking saved placements against the current rules')
         seed=[dict(e) for e in initial_entries if e['group_id'] in targets]+[dict(e) for e in locked]
         expected={o.group_id for o in selected.offerings}
         try:
@@ -204,6 +215,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
     # Find complete feasible times with compact intervals before enumerating
     # room/time alternatives. Aligned starts are only a search heuristic: if
     # they fail, retry the full legal start domain within the same time budget.
+    if progress:progress('Searching for feasible times across divisions')
     if not locked and pool_instruction_rooms and settings.classroom_run_length>=2:
         from .search_portfolio import search
         from .analytics import analyze
@@ -237,17 +249,23 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
 
     from .lab_capacity import excluded_lab_starts
     excluded = excluded_lab_starts(selected) if selected.settings.year_hours else {}
+    fixed_rooms = defaultdict(set)
+    for e in locked:
+        fixed_rooms[e['offering_id'],e['kind'],e['day'],e['slot']].add(e['room_id'])
+    by_id={item.id:item for item in selected.offerings}
     for item in selected.offerings:
         teacher, subject, group = teachers.get(item.teacher_id), subjects[item.subject_id], groups[item.group_id]
         required = assumption('required_'+item.id,issue('ASSIGNMENT_CONFLICT',
             f'{subject.code}, semester {group.semester} {group.division}, {teacher.name if teacher else "Independent project"}: {item.lectures} lectures, {item.labs} labs, {item.projects} projects are part of the conflicting requirements.',
             'Review the listed assignments together. Adjust teacher availability, eligible rooms, session counts, or locked divisions.'))
         units = affected_units(selected,item)
+        separate_elective=subject.elective and not elective_code(selected,item)
         for kind,count,duration in session_specs(selected,item):
             if not count:
                 continue
             choices = []
             daily_choices = defaultdict(list)
+            booking=booking_key(selected,item,kind)
             rooms = eligible_rooms(selected,item,kind)
             if shared_rooms and {r.id for r in shared_rooms}<={r.id for r in rooms}:rooms=shared_rooms[:1]
             if lab_pool and {r.id for r in rooms}==lab_ids: rooms=lab_pool[:1]
@@ -256,6 +274,10 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
                 rooms=[SimpleNamespace(id=None)]
             for day in range(len(days)):
                 for slot in range(len(periods)):
+                    # Locked sessions only need variables at their exact saved times and rooms.
+                    fixed=fixed_rooms.get((item.id,kind,day,slot))
+                    if group.id not in targets and not fixed:
+                        continue
                     if kind=="lab" and (day,slot) in excluded.get(item.id, ()):
                         continue
                     if not settings.fits(day,slot,duration) or not year_available(settings,group,periods[slot][0],periods[slot+duration-1][1],kind):
@@ -266,7 +288,9 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
                         continue
                     if not lecture_allowed(teacher,kind,periods[slot][0],periods[slot+duration-1][1]):continue
                     for room in rooms:
-                        joint_key=(booking_key(selected,item,kind),day,slot,room.id)
+                        if fixed and room.id not in fixed:
+                            continue
+                        joint_key=(booking,day,slot,room.id)
                         var=joint_variables.get(joint_key)
                         if var is None:
                             var = model.NewBoolVar(f'{item.id}_{kind}_{day}_{slot}_{room.id}')
@@ -280,7 +304,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
                         for offset in range(duration):
                             for resource,key in ([('teacher',teacher.id)] if teacher else [])+([('room',room.id)] if room.id else [])+[('student',u) for u in units]:
                                 coverage[resource,key,day,slot+offset].append(var)
-                            if subject.elective and not elective_code(config,item):
+                            if separate_elective:
                                 coverage['elective',(group.department_id,group.semester),day,slot+offset].append(var)
             model.Add(sum(choices) == count).OnlyEnforceIf(required)
             if kind in ('lecture','tutorial') and settings.spread_lectures:
@@ -418,7 +442,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
         if o is None or elective_code(selected,o): continue
         variables=[v for v,c in candidates if c['offering_id']==e['offering_id'] and c['kind']==e['kind'] and c['day']==e['day'] and c['slot']==e['slot']]
         preserved.append(1-sum(variables))
-    pref=sum(preference_cost(selected,next(o for o in selected.offerings if o.id==e['offering_id']),e['kind'],e['room_id'],periods[e['slot']][0],periods[e['slot']+e['duration']-1][1])*v for v,e in candidates)
+    pref=sum(preference_cost(selected,by_id[e['offering_id']],e['kind'],e['room_id'],periods[e['slot']][0],periods[e['slot']+e['duration']-1][1])*v for v,e in candidates)
     model.Minimize(sum(preserved)*100000+pref*1000+sum(penalties)*100+peak)
     diagnostic_model = model.Clone()
     model.ClearAssumptions()
@@ -435,8 +459,10 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
                 model.AddHint(var,1);hinted.add(var.Index())
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = max(0.000001,time_limit*(.8 if settings.classroom_run_length>1 else 1)-(time.monotonic()-started))
+    solver.parameters.stop_after_first_solution=settings.fast_search
     solver.parameters.num_search_workers = 4
     solver.parameters.random_seed = random_seed if random_seed is not None else secrets.randbelow(2**30)
+    if progress:progress('Solving simultaneous room, faculty and batch constraints')
     result = solver.Solve(model)
     if result == cp_model.INFEASIBLE and shared_rooms:
         # Reserving fixed tutorial rooms is a search optimization, not a new requirement.

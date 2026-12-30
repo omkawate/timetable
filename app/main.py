@@ -66,6 +66,9 @@ class GenerateRequest(BaseModel):
     semester: int | None = Field(default=None, ge=1, le=8)
     group_ids: list[str] | None = Field(default=None, max_length=30)
     base_generation_id: int | None = Field(default=None, ge=1)
+    coordinated: bool = False
+    revision: int | None = None
+    fast_search: bool = False
     continue_latest: bool = True
     college_rules: bool = True
     balanced_days: bool = False
@@ -288,18 +291,32 @@ def preview_calendar(settings: Settings):
 def generation_list():
     return storage.generations()
 
+_generation_phase = ''
+
+@app.get('/api/generation-progress')
+def generation_progress():
+    return {'phase':_generation_phase}
+
+
 @app.post('/api/generations')
 def generate_timetable(payload: GenerateRequest):
+    global _generation_phase
+    def progress(phase):
+        global _generation_phase
+        _generation_phase=phase
     if not generation_lock.acquire(blocking=False):
         raise HTTPException(409, 'A timetable is already being generated. Please wait for it to finish.')
     try:
+        progress('Checking the active term and division assignments')
         current = storage.get_config()
         config = Configuration(**current['configuration'])
+        if payload.revision is not None and payload.revision!=current['revision']:
+            raise HTTPException(409,'The term or assignments changed. Reload before generating.')
         settings = scheduling_policy(config).settings.model_dump()
         settings['final_year_from_ten'] = payload.final_year_from_ten
         settings['final_labs_by_1545'] = payload.final_labs_by_1545
         settings['classroom_run_length'] = payload.classroom_run_length or 2
-        settings['practical_classroom_codes'] = []
+        settings['fast_search']=payload.fast_search
         settings['prefer_parallel_batches'] = True
         settings['balanced_days'] = payload.balanced_days
         settings['start_at_opening'] = payload.start_at_opening
@@ -321,6 +338,9 @@ def generate_timetable(payload: GenerateRequest):
         if payload.college_rules:
             from .college import prepare
             config=prepare(config)
+        else:
+            from .college import classroom_labs
+            classroom_labs(config)
         config=effective_limits(config)
         groups = [g for g in config.groups if (not payload.department_id or g.department_id == payload.department_id)
                   and (not payload.semester or g.semester == payload.semester)]
@@ -339,9 +359,21 @@ def generate_timetable(payload: GenerateRequest):
             raise HTTPException(422,'Choose at least one division with academic data.')
         def compatible(record):
             saved_settings=Settings(**record['config']['settings']).model_dump()
+            saved_settings['fast_search']=payload.fast_search
             if not payload.college_rules: saved_settings['flexible_year_hours']=False
             return saved_settings==config.settings.model_dump()
 
+        all_ids={g.id for g in config.groups}
+        partial=payload.coordinated and selected_ids!=all_ids
+        def complete(record):
+            return {e['group_id'] for e in record['result']['entries']}==all_ids
+        if payload.coordinated:
+            missing=[g.division+' (semester '+str(g.semester)+')' for g in config.groups if not any(o.group_id==g.id for o in config.offerings)]
+            if missing:
+                raise HTTPException(422,'Add assignments first for '+', '.join(missing))
+            if selected_ids!=set(payload.group_ids or all_ids):
+                raise HTTPException(422,'Combined electives link these divisions. Select the linked divisions together or generate all divisions.')
+        progress('Looking for compatible timetable placements')
         base = None
         if payload.base_generation_id:
             base = storage.get_generation(payload.base_generation_id)
@@ -351,9 +383,11 @@ def generate_timetable(payload: GenerateRequest):
             for candidate in storage.generations():
                 if candidate['status']=='feasible' and candidate['config_revision']==current['revision']:
                     saved=storage.get_generation(candidate['id'])
-                    if compatible(saved):
+                    if compatible(saved) and (not partial or complete(saved)):
                         base=saved
                         break
+        if partial and (not base or not complete(base)):
+            raise HTTPException(409,'Generate All Divisions first using the same academic data and settings. Other divisions must be locked before a partial run.')
         seed=base
         target_ids={g.id for g in groups}
         if (not seed or not target_ids<={e['group_id'] for e in seed['result']['entries']}):
@@ -394,8 +428,9 @@ def generate_timetable(payload: GenerateRequest):
         locked=base['result']['entries'] if base else []
         strict_budget=payload.time_limit if payload.college_rules else min(15, payload.time_limit*0.4)
         result=generate(config, strict_budget, sorted(target_ids), locked,
-                        initial_entries=prepared, reuse_requested=compatible_seed)
-        if not payload.college_rules and result['status']!='feasible':
+                        initial_entries=None if partial else prepared, search_entries=prepared if partial else None,
+                        reuse_requested=compatible_seed and not partial,progress=progress)
+        if not partial and not payload.college_rules and result['status']!='feasible':
             config.settings.flexible_year_hours=True
             if not prepared:
                 for candidate in storage.generations():
@@ -410,15 +445,22 @@ def generate_timetable(payload: GenerateRequest):
                             initial_entries=prepared,reuse_requested=bool(prepared))
         result['elapsed_seconds']=round(time.monotonic()-started,3)
         if result['status'] == 'feasible':
+            progress('Checking room assignments and locked sessions')
             from .preferences import assign_rooms,report
             if not (payload.college_rules and result['summary'].get('reused_placements')):
                 result['entries']=assign_rooms(config,result['entries'],[e for e in base['result']['entries'] if e['group_id'] not in target_ids] if base else [])
+            if payload.coordinated:
+                def fixed(entries):
+                    return sorted((e['group_id'],e['offering_id'],e['kind'],e['day'],e['slot'],str(e['room_id']),str(e['teacher_id']),e['duration']) for e in entries if e['group_id'] not in target_ids)
+                if not complete({'result':result}) or fixed(locked)!=fixed(result['entries']):
+                    raise HTTPException(409,'The plan was incomplete or moved a locked session. Nothing saved.')
             result['preferences']=report(config,result['entries'])
             from .resources import lab_allowance_sessions
             result['lab_availability_exceptions']=lab_allowance_sessions(config,result['entries'])
             from .classrooms import classroom_metrics
             result['summary']['classroom_optimization'].update(classroom_metrics(config,result['entries']))
             if any(t.preferred_lab_ids for t in config.teachers) or any(r.preferred_years for r in config.rooms):result['summary']['classroom_optimization']['optimal']=False
+            progress('Auditing the complete candidate for conflicts')
             audit = analyze({'config': config.model_dump(), 'result': result})
             if audit['hard_conflicts']:
                 raise HTTPException(500, 'The generated candidate failed final validation and was not saved: '
@@ -435,9 +477,13 @@ def generate_timetable(payload: GenerateRequest):
             'hours_adjustment': 'Original practical durations retained. Every batch reserves its own eligible room and teacher booking.',
             'classroom_practical_codes':config.settings.practical_classroom_codes,
             'project_policy':'Unsupervised Major Project reserves student time only; no teacher or room booking.'}
-        identifier = storage.save_generation(payload.name.strip() or 'Timetable', current['revision'], config.model_dump(), result)
+        try:
+            identifier = storage.save_generation(payload.name.strip() or 'Timetable', current['revision'], config.model_dump(), result,require_current=True)
+        except storage.RevisionConflict as exc:
+            raise HTTPException(409,str(exc)) from exc
         return storage.get_generation(identifier)
     finally:
+        _generation_phase=''
         generation_lock.release()
 
 @app.get('/api/generations/{identifier}')

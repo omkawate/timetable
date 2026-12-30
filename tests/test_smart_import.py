@@ -179,3 +179,49 @@ def test_cross_version_context(client):
         assert expected in after['answer']
     assert 'Free faculty' not in after['answer']
     assert after['versions']==[36]
+
+
+def test_fast_import(client,monkeypatch):
+    monkeypatch.setattr(smart,'qwen',lambda _:pytest.fail('unexpected model call'))
+    text='Second Year – Division A\nOperating Systems (OS204) – RVB – 3 lectures per week\nOperating Systems Lab (OSL204) – A1 – KJ – 1 lab per week'
+    result=client.post('/api/smart/extract',json={'text':text}).json()
+    assert result['direct']
+    assert [(r['code'],r['batch'],r['count']) for r in result['rows']]==[('OS204','','3'),('OSL204','A1','1')]
+    word=BytesIO()
+    with ZipFile(word,'w') as z:
+        table=''.join('<tr>'+''.join(f'<tc><p><t>{v}</t></p></tc>' for v in line.split('|'))+'</tr>'
+                      for line in ('Type|Year|Division|Batch|Faculty|Code','lecture|SE|B||RVB|OS204'))
+        z.writestr('word/document.xml',f'<doc><tbl>{table}</tbl></doc>')
+    data=client.post('/api/smart/document',files=dict(file=('test.docx',word.getvalue()))).json()
+    row=client.post('/api/smart/extract',json=data).json()['rows'][0]
+    assert (row['division'],row['faculty'],row['batch'])==('B','RVB','')
+
+
+def test_section_fallback(client,monkeypatch):
+    sections=['SE A\nSE|A||lecture|OS|OS204|RVB','TE B\nCloud Computing taught by KPR']
+    calls=[]
+    def model(text):
+        calls.append(text)
+        return [smart.Row(kind='lecture',faculty='KPR')]
+    monkeypatch.setattr(smart,'qwen',model)
+    plan=client.post('/api/smart/plan',json={'text':'\n'.join(sections)}).json()
+    assert plan['sections']==sections
+    for section in plan['sections']:
+        assert client.post('/api/smart/extract',json={'text':section}).status_code==200
+    assert calls==sections[1:]
+
+
+def test_matrix_reader(client,monkeypatch):
+    monkeypatch.setattr(smart,'qwen',lambda _:pytest.fail('unexpected model call'))
+    text='''2. Third Year (TE)
+Subject Name\tSubject Code\tDiv A\tDiv B
+Cloud Computing\t2346112\tARR\tKPR
+Practical / Laboratory
+Professional Skill – 2996511 (NOL – 2)
+Division Allocation: A – PJ, B – NS
+Division A\tDivision B
+A1 – NS\tB1 – NS'''
+    rows=client.post('/api/smart/extract',json={'text':text}).json()['rows']
+    assert [(r['faculty'],r['count']) for r in rows]==[('ARR','3'),('KPR','3'),('PJ','2'),('NS','2'),('NS','1'),('NS','1')]
+    assert rows[-1]['batch']=='B1'
+    assert client.post('/api/smart/extract',json={'text':text.replace('B1','C1')}).status_code==422
