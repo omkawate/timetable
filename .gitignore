@@ -2,6 +2,9 @@
 __pycache__/
 .pytest_cache/
 data/*.db*
+data/accounts.json
+data/accounts.tmp
+data/snapshots/
 artifacts/
 node_modules/
 *.log

@@ -38,6 +38,7 @@ class Settings(BaseModel):
     early_lab_faculty: list[str] = Field(default_factory=list,max_length=200)
     strict_lab_hours: bool = False
     fast_search: bool = False
+    generation_defaults: dict[str,bool] = Field(default_factory=dict,max_length=10)
     final_labs_by_1545: bool = False
     final_year_from_ten: bool = False
     flexible_year_hours: bool = False

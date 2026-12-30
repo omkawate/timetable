@@ -1,0 +1,34 @@
+SmartSched Planning Desk
+Designed and developed by Om Kawate
+
+For an existing installation, stop SmartSched, back up the data folder and extract SmartSched-Professor-Update.zip beside SmartSched.exe. Replace matching files, restart and press Ctrl+F5. Keep the portable full download in a separate folder. It contains the Version 36 database and should never replace your live data directory.
+
+Open Planning desk in the sidebar.
+
+Rules
+Choose term defaults, strict lab hours, early faculty lab finishes and classroom practicals. The readiness check counts missing assignments, including possible elective omissions. Relaxation comparisons count preflight problems only. A successful search is still needed. Minimum changes uses a time-limited search on matching previous placements. Leave this off for a first run. Generate All Divisions remains the normal starting point.
+
+Assignments
+Open a new empty term of the same parity before copying a previous semester. Review additions before applying. Compare assignment differences between saved terms. Select individual rows for a bulk professor replacement. Shared faculty, rooms, divisions and batches are retained. Automatic snapshots precede copy and replacement.
+Smart Import can save a faculty grid draft locally. Only use this on your own browser profile. Delete local drafts on shared computers. A changed academic revision invalidates a saved draft.
+
+Simulation and rooms
+Choose a saved plan. Check which existing sessions a delayed arrival or closure affects. The simulation does not reschedule or save. Room use shows weekly occupied periods and daily availability before temporary exceptions.
+In Professor tools, open Alternatives, select sessions to hold fixed, then search. Find alternatives ranks up to three feasible repairs when available. The shorter faculty gaps option applies during overtime repair. Regenerate with locks uses the selected saved snapshot, including its rules and faculty data. A search can time out or return the original. Review changes before saving a separate draft.
+
+Daily
+Choose a timetable and date. Record absences in Professor tools. Cover suggestions use availability and lab eligibility. Check subject qualifications manually. Mark a holiday, room closure, replacement, extra division lecture or completion. Date-specific records stay separate from the weekly timetable, exports and phone view. Totals count session hours, including parallel sessions, not unique teacher hours. Review the student day and workload before adding an extra lecture.
+
+Publish and access
+Use Publish to audit and approve. This is an activity log sign-off, not a certificate-based signature. Export design changes headings and an optional PNG or JPEG logo for PDF and Excel downloads. Phone sharing requires approval and a trusted private network. A QR link serves one read-only weekly faculty schedule via HTTP for ten minutes. Anyone with the link can see it. Only one link can be active. Stop sharing when finished. Never forward the port to the internet.
+Access is optional. Set up the HOD first. Coordinators manage schedules. Faculty accounts see only their own latest approved weekly plan for the active term. Usernames are case-sensitive. Setting or changing credentials signs everyone out. Local account settings are in data/accounts.json. Protect the whole installation with operating system permissions. Do not distribute your personal accounts file.
+Access can export a password-encrypted database backup. Keep the password safe. Unlock the file in Access and place the recovered .db in data/snapshots under a unique name. Close SmartSched and run Restore SmartSched.cmd. Accounts are separate. Automatic snapshots are still unencrypted.
+
+Offline chat examples
+Copy 2026-27 Odd to 2027-28 Odd
+Replace GMA with RVB for SE-A practicals only
+Show missing assignments
+What happens if I remove room 809?
+Show room usage
+Show alternatives
+These shortcuts open review tools. They do not apply changes by themselves.

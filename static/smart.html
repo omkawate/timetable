@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/static/favicon.svg"><title>Smart Import · SmartSched</title>
-<link rel="stylesheet" href="/static/style.css"><script defer src="/static/smart.js?v=faculty5"></script>
+<link rel="stylesheet" href="/static/style.css"><script defer src="/static/smart.js?v=desk"></script>
 <style>
 body{background:#f5f6fc;color:#222944}header{background:white;border-bottom:1px solid #e3e5f1}
 .wrap{width:min(1250px,94%);margin:auto;padding:22px 0}.line{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -32,7 +32,7 @@ button:disabled{opacity:.5;cursor:default}footer{font-size:13px;color:#68718c}ol
 <label>Show <select id="sheet-kind"><option value="">All sessions</option><option value="lecture">Theory</option><option value="lab">Labs</option><option value="tutorial">Tutorials</option></select></label></div>
 <p id="sheet-info" role="status">Loading subjects…</p>
 <div id="sheet-body"></div>
-<div class="line"><button class="button primary" id="sheet-review" disabled>Review faculty assignments</button><span id="sheet-count"></span></div>
+<div class="line"><button class="button primary" id="sheet-review" disabled>Review faculty assignments</button><button class="button" id="save-draft">Save draft locally</button><button class="button" id="resume-draft">Resume draft</button><button class="button" id="clear-draft">Delete draft</button><span id="sheet-count"></span></div>
 <p id="sheet-error" role="alert"></p>
 </section>
 <section class="box"><div class="line between"><h2>1 &nbsp; Add academic data</h2><label>PDF page <input id="pdf-page" type="number" min="1" max="30" placeholder="All" style="width:75px"></label><label>Read a file <input type="file" id="file" accept=".docx,.xlsx,.txt,.pdf,.jpg,.jpeg,.png"></label></div>

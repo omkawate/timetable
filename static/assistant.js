@@ -156,6 +156,27 @@ document.addEventListener('click',async e=>{
 // Only recognized local commands can propose scheduling changes.
 async function schedulingCommand(question){
  const q=question.trim().replace(/[.?!]+$/,'').replace(/autoclasrrom/ig,'auto classroom');
+ const copy=q.match(/^copy (20\d\d)[–-](\d{2}|\d{4}) (odd|even)(?: to (20\d\d)[–-](\d{2}|\d{4}) (odd|even))?$/i);
+ const replacement=q.match(/^replace (\w+) with (\w+)(?: for (SE|TE|BE)[ -]([A-Z])(?: (labs?|lectures?|practicals?))?(?: only)?)?$/i);
+ const closure=q.match(/(?:remove|close|block) (?:class)?room (\d+)/i);
+ if(copy||replacement||closure||/^(check completeness|show missing assignments|show room usage|show alternatives)$/i.test(q)){
+  const args=new URLSearchParams();
+  let page='Assignments';
+  if(copy){
+   function label(i){
+    const y=Number(copy[i]);
+    if(!String(y+1).endsWith(copy[i+1]))throw Error('Check academic year.');
+    return y+'–'+(y+1)+' · '+(/odd/i.test(copy[i+2])?'Odd':'Even');
+   }
+   if(copy[4]&&(await api('/api/academic-terms')).active!==label(4))throw Error('Open '+label(4)+' first, then repeat your copy request.');
+   args.set('source',label(1));
+  }else if(replacement){
+   for(const [i,k] of ['old','new','year','division','kind'].entries())if(replacement[i+1])args.set(k,replacement[i+1].toUpperCase());
+  }else if(closure){page='Simulation';args.set('room',closure[1])}
+  else if(/alternatives/i.test(q)){location.href='/static/studio.html?alternatives=1';return true}
+  else page=/room/i.test(q)?'Rooms':'Rules';
+  location.href='/static/plan.html?'+args+'#'+page;return true;
+ }
  const term=q.match(/\b(20\d\d)\s*[-–/]\s*(\d{4}|\d{2})\s*(?:·\s*)?(odd|even)\b/i);
  const command=q.replace(term?.[0]||'','').replace(/^(?:please\s+)?(?:for|in|use|open|switch to)\s*[,.:]?\s*/i,'').trim();
  const generate=/^generate (?:all|every) (?:divisions?|divs?)$/i.test(command);

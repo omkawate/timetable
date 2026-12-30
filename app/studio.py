@@ -133,21 +133,24 @@ def move(identifier:int,m:Move):
     raise HTTPException(422,'No valid single move found. '+(reason or 'Select a different time or room.'))
 
 @router.post('/alternatives/{identifier}')
-def alternatives(identifier:int,group:str='',labs_only:bool=False):
+def alternatives(identifier:int,group:str='',labs_only:bool=False,locked:str='',reduce_wait:bool=False):
+    try:locks={int(i) for i in locked.split(',') if i}
+    except ValueError:raise HTTPException(422,'Invalid lock selection.')
     r=record(identifier)
     c=Configuration(**r['config'])
+    if any(i<0 or i>=len(r['result']['entries']) for i in locks):raise HTTPException(422,'Unknown session.')
     if group and group not in {g.id for g in c.groups}:raise HTTPException(422,'Unknown division.')
     if not cp.search.acquire(False):raise HTTPException(409,'A search is running.')
     results=[]
     try:
         base=report(r)
-        if not group and not labs_only:
+        if not group and not labs_only and not locks and not reduce_wait:
             match=verified_candidate(r)
             if match:results.append(('Rechecked timing repair',match))
-        res,note=repair(r,seconds=4,allow_te=False,only_group=group)
+        res,note=repair(r,seconds=4,allow_te=False,only_group=group,locks=locks,reduce_wait=reduce_wait)
         if res:results.append(('Lab timing repair',res))
         if not results and not labs_only:
-            res,note=repair(r,seconds=6,allow_te=True,only_group=group)
+            res,note=repair(r,seconds=6,allow_te=True,only_group=group,locks=locks,reduce_wait=reduce_wait)
             if res:results.append(('Third-year lecture and lab repair',res))
         # Look for different audited classroom allocations at the same times.
         from .classrooms import classroom_metrics
@@ -159,7 +162,7 @@ def alternatives(identifier:int,group:str='',labs_only:bool=False):
             if labs_only:break
             for offset,room in [(0,change['from_room']),(-1,change['to_room'])]:
                 index=next((i for i,e in enumerate(es) if e['group_id']==change['group_id'] and e['kind']=='lecture' and e['day']==change['day'] and e['slot']==change['slot']+offset),None)
-                if index is None:continue
+                if index is None or index in locks:continue
                 e=es[index]
                 if group and any(x['group_id']!=group and x['day']==e['day'] and x['slot']==e['slot'] and x['teacher_id']==e['teacher_id'] for x in es):continue
                 count+=1
@@ -170,6 +173,7 @@ def alternatives(identifier:int,group:str='',labs_only:bool=False):
             if len(results)>=3 or count>=16:break
         options=[]
         for title,result in results:
+            if any(result['entries'][i]!=r['result']['entries'][i] for i in locks):continue
             if group and any(x!=y and x['group_id']!=group for x,y in zip(r['result']['entries'],result['entries'])):continue
             if any(result['entries']==old['entries'] for _,old in results[:results.index((title,result))]):continue
             options.append(proposal(r,result,title))

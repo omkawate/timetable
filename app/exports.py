@@ -21,7 +21,11 @@ def export_layouts(generation, view, target, batch):
         if target or batch:
             raise ValueError('Free slots cover the whole timetable.')
         return availability_layouts(generation)
-    return layouts(generation, view, target, batch)
+    output=layouts(generation,view,target,batch)
+    for layout in output:
+        for index,text in generation.get('branding',{}).items():
+            if text:layout['headers'][index]=text
+    return output
 
 FONT_DIR=Path(__file__).resolve().parent.parent/'static'/'fonts'
 pdfmetrics.registerFont(TTFont('TimetableSerif-Bold',str(FONT_DIR/'DejaVuSerif-Bold.ttf')))
@@ -59,6 +63,11 @@ def excel(generation,view='group',target=None,batch=None):
             return cell
         for row,text in enumerate(layout['headers'],1):
             put(row,1,text,cs=n,bold=True,size=16 if row==1 else 12);sheet.row_dimensions[row].height=24 if row==1 else 20
+        if generation.get('logo'):
+            from openpyxl.drawing.image import Image
+            image=Image(io.BytesIO(generation['logo']))
+            image.width=image.height=30
+            sheet.add_image(image,'A1')
         bounds=[1,1+n//3,1+2*n//3,n+1]
         if len(layout['details'])==3:
             for i,text in enumerate(layout['details']):put(5,bounds[i],text,cs=bounds[i+1]-bounds[i],bold=True)
@@ -134,6 +143,9 @@ def pdf(generation,view='group',target=None,batch=None):
         canvas_.saveState();canvas_.translate((page_size[0]-width*scale)/2,page_size[1]-20);canvas_.scale(scale,scale)
         y=0
         for block,h in zip(blocks,heights):y-=h;block.drawOn(canvas_,0,y)
+        if generation.get('logo'):
+            from reportlab.lib.utils import ImageReader
+            canvas_.drawImage(ImageReader(io.BytesIO(generation['logo'])),6,-44,40,40,preserveAspectRatio=True,mask='auto')
         canvas_.restoreState();canvas_.showPage()
     canvas_.save();return out.getvalue()
 

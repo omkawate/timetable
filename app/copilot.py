@@ -12,7 +12,7 @@ from .editing import edit_result
 
 
 
-def repair(record, protected=(), focus=(), seconds=6, allow_te=True, only_group=''):
+def repair(record, protected=(), focus=(), seconds=6, allow_te=True, only_group='', locks=(), reduce_wait=False):
     c=Configuration(**record['config'])
     s=c.settings
     periods=s.periods()
@@ -42,13 +42,13 @@ def repair(record, protected=(), focus=(), seconds=6, allow_te=True, only_group=
             yield ('student',u,d,p)
     for i,e in enumerate(entries):
         g=groups[e['group_id']]
-        if ((not only_group or g.id==only_group) and allow_te and e['teacher_id'] in teachers and e['kind']=='lecture' and g.semester in (5,6)
+        if (i not in locks and (not only_group or g.id==only_group) and allow_te and e['teacher_id'] in teachers and e['kind']=='lecture' and g.semester in (5,6)
                 and 3 not in protected and e['duration']==1 and not e.get('batch_id')
                 and booking_key(c,offers[e['offering_id']],'lecture')[0]=='single'):
             lectures[i]=e
             active.update(units[e['offering_id']])
             continue
-        if ((not only_group or g.id==only_group) and e['kind']=='lab' and e['teacher_id'] in teachers and
+        if (i not in locks and (not only_group or g.id==only_group) and e['kind']=='lab' and e['teacher_id'] in teachers and
                 (g.semester+1)//2 not in protected and g.semester<7):
             movable[i]=e
             active.update(units[e['offering_id']])
@@ -158,7 +158,22 @@ def repair(record, protected=(), focus=(), seconds=6, allow_te=True, only_group=
     if not baseline:return None,'No eligible timing exceptions remain in the selected scope.'
     model.Add(sum(targeted)<baseline)
     factor=len(movable)+len(lectures)+1
-    model.Minimize(sum(late)*factor+sum(moves))
+    objective=sum(late)*factor+sum(moves)
+    if reduce_wait:
+        gaps=[]
+        for t in c.teachers:
+            for d in days:
+                busy=[used(('teacher',t.id,d,p)) for p in range(len(periods))]
+                for p in range(1,len(busy)-1):
+                    before=model.NewBoolVar('')
+                    after=model.NewBoolVar('')
+                    model.AddMaxEquality(before,busy[:p])
+                    model.AddMaxEquality(after,busy[p+1:])
+                    gap=model.NewBoolVar('')
+                    model.Add(gap>=before+after-1-busy[p])
+                    gaps.append(gap)
+        objective=sum(late)*factor*(len(gaps)+1)+sum(gaps)*factor+sum(moves)
+    model.Minimize(objective)
     solver=cp_model.CpSolver()
     solver.parameters.max_time_in_seconds=seconds
     solver.parameters.num_search_workers=4
@@ -209,7 +224,7 @@ def repair(record, protected=(), focus=(), seconds=6, allow_te=True, only_group=
 def snapshot_key(record):
     import hashlib,json
     settings=dict(record['config']['settings'])
-    for key in ('fast_search','early_lab_faculty','strict_lab_hours'):
+    for key in ('fast_search','generation_defaults','early_lab_faculty','strict_lab_hours'):
         if not settings.get(key):settings.pop(key,None)
     payload=[dict(record['config'],settings=settings),record['result']['entries']]
     return hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()

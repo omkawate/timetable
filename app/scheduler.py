@@ -133,12 +133,13 @@ def preflight(config: Configuration):
     return problems
 
 
-def generate(config: Configuration, time_limit=20, target_group_ids=None, locked_entries=None, random_seed=None, initial_entries=None, pool_instruction_rooms=True, search_entries=None, reuse_requested=False, progress=None):
+def generate(config: Configuration, time_limit=20, target_group_ids=None, locked_entries=None, random_seed=None, initial_entries=None, pool_instruction_rooms=True, search_entries=None, reuse_requested=False, progress=None,minimize_changes=False,pins=()):
     started = time.monotonic()
     config=effective_limits(config)
     all_groups = {g.id:g for g in config.groups}
     targets = set(target_group_ids if target_group_ids is not None else all_groups)
     locked = [e for e in (locked_entries or []) if e['group_id'] not in targets]
+    locked.extend(e for e in pins if e['group_id'] in targets)
     active = targets | {e['group_id'] for e in locked}
     if (target_group_ids is not None and not targets) or not targets <= all_groups.keys():
         raise ValueError('Choose at least one existing division to generate.')
@@ -177,7 +178,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
                     'Assigned rooms with matching department and year eligibility. Shared rooms are allocated dynamically when Auto is selected.',
                     'Combined elective options run simultaneously in separate classrooms.' if settings.combined_elective_students else 'Reserved separate elective periods within each department and semester, including across divisions.',
                     'Checked faculty availability, applicable lab allowances and eligibility. Sessions never cross breaks.',
-                    f'Preserved {len(locked)} sessions outside the selected divisions from the base timetable.' if locked else 'Created a fresh plan for the selected scope.',
+                    f'Preserved {len(locked)} fixed sessions from the base timetable.' if locked else 'Created a fresh plan for the selected scope.',
                     'Spread each subject’s lectures across working days; subjects with up to one lecture per working day never repeat on the same day.' if settings.spread_lectures else 'Used the saved lecture-distribution policy.',
                     f'Classroom preference: {settings.classroom_run_length} consecutive lecture periods; {room_quality["classroom_changes"]} changes, including {room_quality["early_changes"]} before the preferred run length. Mandatory constraints remain enforced.' if settings.classroom_run_length>1 else 'Classroom continuity optimization was not requested.',
                     f'Limited the longest student day to {peak_value} teaching periods.'
@@ -191,7 +192,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
     from .hints import reference_entries
     verified_hint=reference_entries(config)
     reuse_optimized=bool(verified_hint and initial_entries==verified_hint)
-    if initial_entries and (not settings.prefer_parallel_batches or reuse_optimized or reuse_requested):
+    if not pins and initial_entries and (not settings.prefer_parallel_batches or reuse_optimized or reuse_requested):
         from .analytics import analyze
         if progress:progress('Rechecking saved placements against the current rules')
         seed=[dict(e) for e in initial_entries if e['group_id'] in targets]+[dict(e) for e in locked]
@@ -216,7 +217,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
     # room/time alternatives. Aligned starts are only a search heuristic: if
     # they fail, retry the full legal start domain within the same time budget.
     if progress:progress('Searching for feasible times across divisions')
-    if not locked and pool_instruction_rooms and settings.classroom_run_length>=2:
+    if not minimize_changes and not locked and pool_instruction_rooms and settings.classroom_run_length>=2:
         from .search_portfolio import search
         from .analytics import analyze
         remaining=max(.001,time_limit-(time.monotonic()-started))
@@ -436,10 +437,10 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
                     penalties.append(len(units)*active-sum(loads))
     # Retain as many existing final-year non-elective times as possible.
     preserved=[]
-    for e in initial_entries or []:
-        if e['group_id'] not in groups or groups[e['group_id']].semester!=7: continue
+    for e in (search_entries or initial_entries or []):
+        if e['group_id'] not in targets or (not minimize_changes and groups[e['group_id']].semester!=7): continue
         o=next((o for o in selected.offerings if o.id==e['offering_id']),None)
-        if o is None or elective_code(selected,o): continue
+        if o is None or (not minimize_changes and elective_code(selected,o)): continue
         variables=[v for v,c in candidates if c['offering_id']==e['offering_id'] and c['kind']==e['kind'] and c['day']==e['day'] and c['slot']==e['slot']]
         preserved.append(1-sum(variables))
     pref=sum(preference_cost(selected,by_id[e['offering_id']],e['kind'],e['room_id'],periods[e['slot']][0],periods[e['slot']+e['duration']-1][1])*v for v,e in candidates)
@@ -466,7 +467,7 @@ def generate(config: Configuration, time_limit=20, target_group_ids=None, locked
     result = solver.Solve(model)
     if result == cp_model.INFEASIBLE and shared_rooms:
         # Reserving fixed tutorial rooms is a search optimization, not a new requirement.
-        return generate(config,max(.01,time_limit-(time.monotonic()-started)),target_group_ids,locked_entries,random_seed,initial_entries,pool_instruction_rooms=False)
+        return generate(config,max(.01,time_limit-(time.monotonic()-started)),target_group_ids,locked_entries,random_seed,initial_entries,pool_instruction_rooms=False,search_entries=search_entries,minimize_changes=minimize_changes,pins=pins)
     if result == cp_model.INFEASIBLE:
         diagnostic_model.ClearObjective()
         diagnostic_solver = cp_model.CpSolver()

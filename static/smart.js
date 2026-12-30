@@ -303,3 +303,25 @@ el('sheet-review').onclick=()=>{
  fromSheet=true;rows=list.map(x=>({...x.row}));draw();
  el('title').scrollIntoView();
 };
+
+function draftKey(){return JSON.stringify(['faculty-grid',term,el('department').value])}
+el('save-draft').onclick=()=>run(async()=>{
+ if(!draft.size)throw Error('Select at least one professor first.');
+ localStorage.setItem(draftKey(),JSON.stringify({revision,draft:[...draft],mixed:[...mixedTypes]}));
+ state('Draft stored on this browser for the current department and term. No assignments imported.');
+});
+el('clear-draft').onclick=()=>{
+ if(confirm('Delete the saved draft for this term and department? Current selections stay visible.')){
+  localStorage.removeItem(draftKey());state('Browser draft deleted.');
+ }
+};
+el('resume-draft').onclick=()=>run(async()=>{
+ const saved=JSON.parse(localStorage.getItem(draftKey())||'null');
+ if(!saved)throw Error('No saved draft in this browser for this department and term.');
+ if(saved.revision!==revision)throw Error('Academic data changed. Recheck the assignments before entering them again.');
+ if((draft.size||rows.length)&&!confirm('Replace unsaved selections and the current preview?'))return;
+ rows=[];fromSheet=false;draw();draft.clear();mixedTypes.clear();
+ for(const [k,v] of saved.draft)draft.set(k,v);
+ for(const [k,v] of saved.mixed)mixedTypes.set(k,v);
+ el('sheet-kind').value='';sheetRender();state('Draft restored. Review before importing.');
+});

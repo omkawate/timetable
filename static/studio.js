@@ -6,7 +6,7 @@ const table=(heads,rows)=>`<div class="scroll"><table><thead><tr>${heads.map(h=>
 const labels={score:'Quality / 100',hard:'Hard conflicts',faculty:'Faculty clashes',classrooms:'Classroom clashes',labs:'Lab room clashes',gaps:'Student gaps',late:'Lab timing exceptions',minutes:'Minutes outside hours',tutorials:'Tutorials held / required',completion:'Subject hours (%)',changes:'Lecture room changes'};
 const tabs=['Audit','Alternatives','Compare','Edit timetable','Faculty leave','Backups & AI'];
 const params=new URLSearchParams(location.search);
-let tab=params.has('request')?3:0,r,c,versions=[],busy=false,options='',redo=[],drag=null;
+let tab=params.has('request')?3:params.has('alternatives')?1:params.has('leave')?4:0,r,c,versions=[],busy=false,options='',redo=[],drag=null;
 const version=()=>Number($('version').value);
 const note=t=>$('notice').textContent=t;
 const get=(list,id)=>list.find(x=>x.id===id);
@@ -50,14 +50,22 @@ async function render(){
   $('print').onclick=()=>window.print();
  }
  if(tab===1){
-  $('view').innerHTML=section('Generate alternatives',`<p>Check timing repairs and classroom continuity. The original stays unchanged. Only successful, audited alternatives appear.</p><div class="row"><select id="scope">${opt('','All scheduled divisions')+groups()}</select><label><input id="fixed" type="checkbox"> Keep all lectures fixed</label><button id="solve" class="primary">Find alternatives</button></div><label><input id="remember" type="checkbox"> Remember these choices after approval on this browser</label><div id="results"></div>`);
+  $('view').innerHTML=section('Generate alternatives',`<p>Check timing repairs and classroom continuity. The original stays unchanged. Only successful, audited alternatives appear.</p><div class="row"><select id="scope">${opt('','All scheduled divisions')+groups()}</select><label><input id="fixed" type="checkbox"> Keep all lectures fixed</label><label><input id="less-wait" type="checkbox"> Prioritize shorter faculty gaps during timing repair</label><details><summary>Lock sessions during this search</summary><div style="max-height:240px;overflow:auto">${r.result.entries.map((e,i)=>`<div><label><input type="checkbox" class="pin" value="${i}"> ${esc(c.settings.days[e.day])} P${e.slot+1} · Sem ${get(c.groups,e.group_id).semester} ${esc(get(c.groups,e.group_id).division)} ${esc(name(c.batches,e.batch_id))} · ${esc(name(c.subjects,e.subject_id))} · ${esc(name(c.teachers,e.teacher_id))}</label></div>`).join('')}</div></details><button id="solve"  class="primary">Find alternatives</button><button id="regenerate">Regenerate with locks</button></div><p>Regeneration uses this saved version’s data and rules. It keeps the checked sessions and other divisions fixed. Search limit 45 seconds. Review before saving a draft.</p><label><input id="remember" type="checkbox"> Remember these choices after approval on this browser</label><div id="results"></div>`);
   const prefs=JSON.parse(localStorage.getItem('studio-prefs-'+r.academic_term)||'{}');
   $('fixed').checked=!!prefs.fixed;
   if(get(c.groups,prefs.group))$('scope').value=prefs.group;
   $('remember').checked=!!prefs.saved;
   $('scope').onchange=$('fixed').onchange=()=>$('results').innerHTML='';
+  document.querySelectorAll('.pin,#less-wait').forEach(x=>x.onchange=()=>$('results').innerHTML='');
+  $('regenerate').onclick=()=>run(async()=>{
+   const locks=Array.from(document.querySelectorAll('.pin:checked'),x=>Number(x.value));
+   $('results').innerHTML='';
+   const result=await api('planning/regenerate/'+version(),{locks,group:$('scope').value,lectures:$('fixed').checked});
+   $('results').innerHTML=result.option?card(result.option):'<p>'+esc(result.note)+'</p>';
+  });
   $('solve').onclick=()=>run(async()=>{
-   const result=await api('studio/alternatives/'+version()+'?group='+encodeURIComponent($('scope').value)+'&labs_only='+$('fixed').checked,{});
+   const pins=Array.from(document.querySelectorAll('.pin:checked'),x=>x.value).join(',');
+   const result=await api('studio/alternatives/'+version()+'?group='+encodeURIComponent($('scope').value)+'&labs_only='+$('fixed').checked+'&locked='+pins+'&reduce_wait='+$('less-wait').checked,{});
    const best=result.options[0];
    $('results').innerHTML=`<p>Original score ${result.original.score}. ${esc(result.note)}</p><strong>${best&&best.report.score>result.original.score?'Recommended · '+esc(best.title):'Recommendation · keep the original'}</strong>`+result.options.map(card).join('');
   });

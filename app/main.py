@@ -9,7 +9,7 @@ import platform
 from zipfile import BadZipFile
 from xml.etree.ElementTree import ParseError
 from typing import Literal
-from fastapi import FastAPI, File, HTTPException, UploadFile, Query
+from fastapi import Request, FastAPI, File, HTTPException, UploadFile, Query
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError, field_validator
@@ -67,6 +67,7 @@ class GenerateRequest(BaseModel):
     group_ids: list[str] | None = Field(default=None, max_length=30)
     base_generation_id: int | None = Field(default=None, ge=1)
     coordinated: bool = False
+    minimize_changes: bool = False
     revision: int | None = None
     fast_search: bool = False
     continue_latest: bool = True
@@ -259,11 +260,18 @@ def scheduling_policy(config):
 
 def default_plan(config):
     from .college import prepare
-    config = prepare(scheduling_policy(config))
+    defaults=config.settings.generation_defaults
+    config=scheduling_policy(config)
+    if defaults.get('college_rules',True):config=prepare(config)
+    else:
+        from .college import classroom_labs
+        classroom_labs(config)
     config.settings.final_year_from_ten = True
     config.settings.final_labs_by_1545 = True
     config.settings.start_at_opening = False
     config.settings.balanced_days = False
+    for name in ('final_year_from_ten','final_labs_by_1545','balanced_days','start_at_opening','fast_search'):
+        if name in defaults:setattr(config.settings,name,defaults[name])
     return config
 
 
@@ -316,7 +324,7 @@ def generate_timetable(payload: GenerateRequest):
         settings['final_year_from_ten'] = payload.final_year_from_ten
         settings['final_labs_by_1545'] = payload.final_labs_by_1545
         settings['classroom_run_length'] = payload.classroom_run_length or 2
-        settings['fast_search']=payload.fast_search
+        settings['fast_search']=payload.fast_search and not payload.minimize_changes
         settings['prefer_parallel_batches'] = True
         settings['balanced_days'] = payload.balanced_days
         settings['start_at_opening'] = payload.start_at_opening
@@ -424,12 +432,14 @@ def generate_timetable(payload: GenerateRequest):
                     seed=saved
                     compatible_seed=True
                     break
+        if payload.minimize_changes and not prepared:
+            raise HTTPException(409,'No matching previous placements in this term. Disable minimum changes for a first run.')
         started=time.monotonic()
         locked=base['result']['entries'] if base else []
         strict_budget=payload.time_limit if payload.college_rules else min(15, payload.time_limit*0.4)
         result=generate(config, strict_budget, sorted(target_ids), locked,
                         initial_entries=None if partial else prepared, search_entries=prepared if partial else None,
-                        reuse_requested=compatible_seed and not partial,progress=progress)
+                        reuse_requested=compatible_seed and not partial,progress=progress,minimize_changes=payload.minimize_changes)
         if not partial and not payload.college_rules and result['status']!='feasible':
             config.settings.flexible_year_hours=True
             if not prepared:
@@ -442,7 +452,7 @@ def generate_timetable(payload: GenerateRequest):
                             break
             budget=max(0.01,payload.time_limit-(time.monotonic()-started))
             result=generate(config,budget,sorted(target_ids),locked,
-                            initial_entries=prepared,reuse_requested=bool(prepared))
+                            initial_entries=prepared,reuse_requested=bool(prepared),minimize_changes=payload.minimize_changes)
         result['elapsed_seconds']=round(time.monotonic()-started,3)
         if result['status'] == 'feasible':
             progress('Checking room assignments and locked sessions')
@@ -465,6 +475,11 @@ def generate_timetable(payload: GenerateRequest):
             if audit['hard_conflicts']:
                 raise HTTPException(500, 'The generated candidate failed final validation and was not saved: '
                                     + '; '.join(audit['violations']))
+        if payload.minimize_changes and result['status']=='feasible':
+            def positions(entries):
+                return {(e['offering_id'],e['kind'],e['day'],e['slot']) for e in entries if e['group_id'] in target_ids}
+            kept=len(positions(prepared)&positions(result['entries']))
+            result['solutions'].insert(0,f"Kept {kept} of {len(positions(prepared))} matching session times. The search is time-limited.")
         result['scope']['verified_reference_hint']=bool(prepared and prepared==reference_entries(config))
         result['scope']['seed_generation_id']=seed['id'] if seed else None
         result['scope']['base_generation_id'] = base['id'] if base else None
@@ -526,7 +541,8 @@ class ManualEdit(BaseModel):
 
 
 @app.patch('/api/generations/{identifier}/workflow')
-def update_workflow(identifier: int, payload: WorkflowUpdate):
+def update_workflow(identifier: int, payload: WorkflowUpdate,request:Request=None):
+    if request:request.state.event=payload.action
     record=generation_detail(identifier)
     if record['result']['status']!='feasible':
         raise HTTPException(409,'Only successful timetables have draft, approval, and lock controls.')
@@ -734,3 +750,9 @@ def combined_elective_list():
 
 from .smart_import import router as smart_import_router
 app.include_router(smart_import_router)
+
+from . import planning
+app.include_router(planning.router)
+from . import access
+app.include_router(access.router)
+app.middleware('http')(access.guard)
