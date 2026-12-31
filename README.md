@@ -14,18 +14,20 @@ For each import, the scheduler counts required practicals against eligible room 
 
 ## Run on Windows
 
-Extract into a **new folder** and double-click `start_windows.bat`. Install 64-bit Python 3.11 or 3.12 first. Keep the terminal open, then visit `http://127.0.0.1:8000`. Press Ctrl+F5 after upgrading.
+Extract into a **new folder** and double-click `start_windows.bat`. The portable Windows download includes Python 3.12 and starts with SmartSched.exe. For source installs, use standard 64-bit CPython 3.10 through 3.14 (3.14 recommended). The launcher creates a separate .venv-smartsched folder. First setup requires internet.
+
+With only Python 3.15 installed, the Windows batch file installs uv if needed and launches an isolated Python 3.14 because OR-Tools lacks native 3.15 wheels. For manual setup with Python 3.15, run python -m pip install uv followed by python run.py instead of installing the lock directly. Free-threaded builds are outside the native support range. Keep the terminal open, then visit `http://127.0.0.1:8000`. Press Ctrl+F5 after upgrading.
 
 Manual commands from the folder containing `run.py`:
 
 ```bat
-py -3.12 -m venv .venv
+py -3.14 -m venv .venv
 .venv\Scripts\python.exe -m pip install --upgrade pip
 .venv\Scripts\python.exe -m pip install -r requirements.lock
 .venv\Scripts\python.exe run.py
 ```
 
-On Linux/macOS, use `python3.12 -m venv .venv`, then `.venv/bin/python -m pip install -r requirements.lock` and `.venv/bin/python run.py`. Python 3.11 also works.
+On Linux/macOS, use `python3.14 -m venv .venv`, then `.venv/bin/python -m pip install -r requirements.lock` and `.venv/bin/python run.py`.
 
 ## This update
 
@@ -68,4 +70,4 @@ The floating purple **AI chat** button is on the starting page and the sidebar. 
 
 ## Development checks
 
-This ZIP includes tests using the supplied CSV and disposable databases. Install `requirements-dev.txt`, run `python -m pytest -q`, then `python tests/browser_smoke.py` with Chromium installed (`python -m playwright install chromium` if needed). Linux automatically uses system `chromium`; `CHROMIUM_PATH` can select another installed executable. Browser artifacts go in ignored `artifacts/`.
+The source repository includes tests using the supplied CSV and disposable databases. Install `requirements-dev.txt`, run `python -m pytest -q`, then `python tests/browser_smoke.py` with Chromium installed (`python -m playwright install chromium` if needed). Linux automatically uses system `chromium`; `CHROMIUM_PATH` can select another installed executable. Browser artifacts go in ignored `artifacts/`.

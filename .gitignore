@@ -8,3 +8,4 @@ data/snapshots/
 artifacts/
 node_modules/
 *.log
+.venv-smartsched/

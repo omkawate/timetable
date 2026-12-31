@@ -20,7 +20,10 @@ def download():
     expected=item['lfs']['sha256']
     if DEST.exists() and DEST.stat().st_size==size:
         with DEST.open('rb') as src:
-            if hashlib.file_digest(src,'sha256').hexdigest()==expected:
+            digest = hashlib.sha256()
+            while chunk := src.read(1024 * 1024):
+                digest.update(chunk)
+            if digest.hexdigest() == expected:
                 print('Qwen already verified.')
                 return
     url='https://huggingface.co/'+REPO+'/resolve/'+info['sha']+'/'+item['rfilename']
